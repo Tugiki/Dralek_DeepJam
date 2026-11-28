@@ -199,6 +199,7 @@ GameObject:
   - component: {fileID: 8791942060085399136}
   - component: {fileID: 8039332786225525108}
   - component: {fileID: 6235408860608473823}
+  - component: {fileID: -8584413001055201170}
   m_Layer: 6
   m_Name: Enemy
   m_TagString: Enemy
@@ -411,3 +412,16 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyPassThrough
   enemyBodyCollider: {fileID: 5827538463000872878}
+--- !u!114 &-8584413001055201170
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8997297915465040288}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88873368eebdd8545a2c9056a6b1a36b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponDamage
+  damage: 1
