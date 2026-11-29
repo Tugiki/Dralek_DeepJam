@@ -1,202 +1,131 @@
 
+using System.Collections;
 using UnityEngine;
 
 public class EnemySpawner : MonoBehaviour
 {
-    [Header("Enemy Prefabs")]
-    [SerializeField] private GameObject normalEnemyPrefab;
-    [SerializeField] private GameObject rangedEnemyPrefab;
-    [SerializeField] private GameObject flyingEnemyPrefab;
+    [System.Serializable]
+    public class EnemySpawnSettings
+    {
+        [Header("Enemy")]
+        public GameObject enemyPrefab;
 
-    [Header("Spawn Groups")]
-    [SerializeField] private Transform normalSpawnGroup;
-    [SerializeField] private Transform rangedSpawnGroup;
-    [SerializeField] private Transform flyingSpawnGroup;
+        [Header("Spawn Settings")]
+        public int maxAliveEnemies = 10;
+        public float spawnInterval = 3f;
+        public float startTime = 0f;
 
-    [Header("Ground")]
-    [SerializeField] private Collider2D groundCollider;
+        [HideInInspector]
+        public int currentAliveEnemies = 0;
+    }
 
-    [Header("Spawn Intervals")]
-    [SerializeField] private float normalSpawnInterval = 3f;
-    [SerializeField] private float rangedSpawnInterval = 7f;
-    [SerializeField] private float flyingSpawnInterval = 5f;
-
-    [Header("Maximum Alive Enemies")]
-    [SerializeField] private int maxNormalEnemies = 15;
-    [SerializeField] private int maxRangedEnemies = 3;
-    [SerializeField] private int maxFlyingEnemies = 6;
-
-    [Header("Spawn Timing")]
-    [SerializeField] private float flyingStartTime = 20f;
-    [SerializeField] private float rangedStartTime = 30f;
-
-    [Header("Spawn Positions")]
-    [SerializeField] private float leftLimit = -5.5f;
-    [SerializeField] private float rightLimit = 5.5f;
-    [SerializeField] private float mapLeftEdge = -6.5f;
-    [SerializeField] private float mapRightEdge = 6.5f;
-    [SerializeField] private float flyingSpawnY = 0f;
-    [SerializeField] private float normalRiseDistance = 3f;
+    [Header("Enemy Spawn Capsules")]
+    [SerializeField] private EnemySpawnSettings[] enemySpawns;
 
     private float elapsedTime;
-    private float nextNormalSpawnTime;
-    private float nextRangedSpawnTime;
-    private float nextFlyingSpawnTime;
-
     private bool spawning = true;
 
     private void Start()
     {
         elapsedTime = 0f;
 
-        nextNormalSpawnTime = 0f;
-        nextFlyingSpawnTime = flyingStartTime;
-        nextRangedSpawnTime = rangedStartTime;
-
-        Debug.Log("Enemy spawn sistemi baþladý!");
+        for (int i = 0; i < enemySpawns.Length; i++)
+        {
+            StartCoroutine(SpawnEnemyLoop(enemySpawns[i]));
+        }
     }
 
     private void Update()
     {
-        if (!spawning)
+        if (spawning)
         {
-            return;
-        }
-
-        elapsedTime += Time.deltaTime;
-
-        if (elapsedTime >= nextNormalSpawnTime)
-        {
-            SpawnNormalEnemy();
-            nextNormalSpawnTime += normalSpawnInterval;
-        }
-
-        if (elapsedTime >= nextFlyingSpawnTime)
-        {
-            SpawnFlyingEnemy();
-            nextFlyingSpawnTime += flyingSpawnInterval;
-        }
-
-        if (elapsedTime >= nextRangedSpawnTime)
-        {
-            SpawnRangedEnemy();
-            nextRangedSpawnTime += rangedSpawnInterval;
+            elapsedTime += Time.deltaTime;
         }
     }
 
-    private void SpawnNormalEnemy()
+    private IEnumerator SpawnEnemyLoop(EnemySpawnSettings settings)
     {
-        if (normalEnemyPrefab == null ||
-            normalSpawnGroup == null ||
-            groundCollider == null)
+        while (elapsedTime < settings.startTime)
         {
-            return;
+            if (!spawning)
+                yield break;
+
+            yield return null;
         }
 
-        if (normalSpawnGroup.childCount >= maxNormalEnemies)
+        while (spawning)
         {
-            return;
+            if (settings.currentAliveEnemies < settings.maxAliveEnemies)
+            {
+                SpawnEnemy(settings);
+            }
+
+            yield return new WaitForSeconds(settings.spawnInterval);
         }
-
-        float spawnX = Random.Range(leftLimit, rightLimit);
-        float groundY = groundCollider.bounds.max.y;
-
-        GameObject enemy = Instantiate(
-            normalEnemyPrefab,
-            new Vector3(spawnX, groundY, 0f),
-            Quaternion.identity,
-            normalSpawnGroup
-        );
-
-        Collider2D enemyCollider = enemy.GetComponent<Collider2D>();
-
-        if (enemyCollider != null)
-        {
-            float spawnY = groundY +
-                enemyCollider.bounds.extents.y -
-                normalRiseDistance;
-
-            enemy.transform.position = new Vector3(
-                spawnX,
-                spawnY,
-                0f
-            );
-        }
-
-        Debug.Log("Normal Enemy spawn oldu!");
     }
 
-    private void SpawnRangedEnemy()
+    private void SpawnEnemy(EnemySpawnSettings settings)
     {
-        if (rangedEnemyPrefab == null ||
-            rangedSpawnGroup == null ||
-            groundCollider == null)
+        if (settings.enemyPrefab == null)
         {
+            Debug.LogError("Enemy Prefab atanmamis!");
             return;
         }
 
-        if (rangedSpawnGroup.childCount >= maxRangedEnemies)
-        {
-            return;
-        }
+        GameObject enemy = Instantiate(settings.enemyPrefab);
 
-        float spawnX = Random.value < 0.5f
-            ? leftLimit
-            : rightLimit;
+        EnemySpawnCounter counter =
+            enemy.AddComponent<EnemySpawnCounter>();
 
-        float groundY = groundCollider.bounds.max.y;
+        counter.SetSpawner(this, settings);
 
-        GameObject enemy = Instantiate(
-            rangedEnemyPrefab,
-            new Vector3(spawnX, groundY, 0f),
-            Quaternion.identity,
-            rangedSpawnGroup
+        settings.currentAliveEnemies++;
+
+        Debug.Log(
+            settings.enemyPrefab.name +
+            " spawn oldu. Canli sayisi: " +
+            settings.currentAliveEnemies
         );
-
-        Collider2D enemyCollider = enemy.GetComponent<Collider2D>();
-
-        if (enemyCollider != null)
-        {
-            enemy.transform.position = new Vector3(
-                spawnX,
-                groundY + enemyCollider.bounds.extents.y,
-                0f
-            );
-        }
-
-        Debug.Log("RangedEnemy spawn oldu!");
     }
 
-    private void SpawnFlyingEnemy()
+    public void EnemyRemoved(EnemySpawnSettings settings)
     {
-        if (flyingEnemyPrefab == null ||
-            flyingSpawnGroup == null)
+        if (settings != null)
         {
-            return;
+            settings.currentAliveEnemies =
+                Mathf.Max(0, settings.currentAliveEnemies - 1);
         }
-
-        if (flyingSpawnGroup.childCount >= maxFlyingEnemies)
-        {
-            return;
-        }
-
-        float spawnX = Random.value < 0.5f
-            ? mapLeftEdge
-            : mapRightEdge;
-
-        Instantiate(
-            flyingEnemyPrefab,
-            new Vector3(spawnX, flyingSpawnY, 0f),
-            Quaternion.identity,
-            flyingSpawnGroup
-        );
-
-        Debug.Log("FlyingEnemy spawn oldu!");
     }
 
     public void StopSpawning()
     {
         spawning = false;
+        StopAllCoroutines();
+
         Debug.Log("Enemy spawn sistemi durduruldu!");
+    }
+}
+
+public class EnemySpawnCounter : MonoBehaviour
+{
+    private EnemySpawner spawner;
+    private EnemySpawner.EnemySpawnSettings settings;
+    private bool counted = false;
+
+    public void SetSpawner(
+        EnemySpawner owner,
+        EnemySpawner.EnemySpawnSettings spawnSettings)
+    {
+        spawner = owner;
+        settings = spawnSettings;
+        counted = true;
+    }
+
+    private void OnDestroy()
+    {
+        if (counted && spawner != null)
+        {
+            spawner.EnemyRemoved(settings);
+        }
     }
 }
