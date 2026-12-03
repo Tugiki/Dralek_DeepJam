@@ -4,7 +4,7 @@ using UnityEngine;
 public class GameLoop : MonoBehaviour
 {
     [Header("Game Settings")]
-    [SerializeField] private float survivalDuration = 120f;
+    [SerializeField] private float survivalDuration = 60f;
 
     [Header("Spawn System")]
     [SerializeField] private EnemySpawner enemySpawner;

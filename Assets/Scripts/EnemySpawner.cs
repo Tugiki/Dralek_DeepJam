@@ -97,6 +97,7 @@ public class EnemySpawner : MonoBehaviour
         }
     }
 
+    [ContextMenu("Test: Stop Spawning")]
     public void StopSpawning()
     {
         spawning = false;
@@ -104,6 +105,23 @@ public class EnemySpawner : MonoBehaviour
 
         Debug.Log("Enemy spawn sistemi durduruldu!");
     }
+
+    [ContextMenu("Test: Clear All Enemies")]
+    public void ClearAllEnemies()
+    {
+        EnemySpawnCounter[] enemies =
+            FindObjectsByType<EnemySpawnCounter>(
+                FindObjectsSortMode.None
+            );
+
+        foreach (EnemySpawnCounter enemy in enemies)
+        {
+            Destroy(enemy.gameObject);
+        }
+
+        Debug.Log("Sahnedeki düþmanlar temizlendi!");
+    }
+
 }
 
 public class EnemySpawnCounter : MonoBehaviour
