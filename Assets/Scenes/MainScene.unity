@@ -2524,6 +2524,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Boss_Knight
       objectReference: {fileID: 0}
+    - target: {fileID: 5634105686676631822, guid: 10084dab28827ce4e97ddfe64e075ec1, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 8806161565824676034, guid: 10084dab28827ce4e97ddfe64e075ec1, type: 3}
       propertyPath: player
       value: 
