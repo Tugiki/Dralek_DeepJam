@@ -31,6 +31,10 @@ public class BossAI : MonoBehaviour
     private string currentAttackType = "";
     private bool isWaveAttackRunning = false;
 
+    private bool isAttacking = false;
+
+    public bool IsAttacking => isAttacking;
+
     private void Update()
     {
         if (player == null)
@@ -76,6 +80,9 @@ public class BossAI : MonoBehaviour
 
     private IEnumerator SpawnWaveSequence()
     {
+        isAttacking = true; 
+        //SONRADAN DEÐÝÞTÝR SALDIRI ÝSTÝYOSAN
+
         if (slashWavePrefab == null ||
             highSlashWavePrefab == null ||
             waveSpawnPoint == null ||
@@ -101,6 +108,7 @@ public class BossAI : MonoBehaviour
             "Yuksek"
         );
 
+        isAttacking = false;
         isWaveAttackRunning = false;
     }
 
@@ -143,11 +151,15 @@ public class BossAI : MonoBehaviour
 
         Debug.Log("Dev Þövalye yakýn kýlýç saldýrýsýna hazýrlanýyor!");
 
+        isAttacking = true;
+
         meleeHitbox.ActivateHitbox();
 
         yield return new WaitForSeconds(meleeAttackDuration);
 
         meleeHitbox.DeactivateHitbox();
+
+        isAttacking = false;
 
         Debug.Log("Dev Þövalye yakýn kýlýç saldýrýsýný tamamladý!");
     }

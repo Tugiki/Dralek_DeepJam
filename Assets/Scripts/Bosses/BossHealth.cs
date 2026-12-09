@@ -21,7 +21,12 @@ public class BossHealth : MonoBehaviour
 
     public void TakeDamage(int damage)
     {
+        BossAI bossAI = GetComponent<BossAI>();
+
         if (isDefeated || damage <= 0)
+            return;
+
+        if (bossAI != null && bossAI.IsAttacking)
             return;
 
         currentHealth -= damage;
@@ -37,6 +42,7 @@ public class BossHealth : MonoBehaviour
             DefeatBoss();
         }
     }
+
 
     private void DefeatBoss()
     {

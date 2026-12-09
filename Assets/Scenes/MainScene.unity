@@ -135,7 +135,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &155070844
 Transform:
   m_ObjectHideFlags: 0
@@ -2343,14 +2343,6 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 1800650879}
     - target: {fileID: 2824599254936184601, guid: 284319954072b084d9746d1dc802add0, type: 3}
-      propertyPath: m_LocalScale.x
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 2824599254936184601, guid: 284319954072b084d9746d1dc802add0, type: 3}
-      propertyPath: m_LocalScale.y
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 2824599254936184601, guid: 284319954072b084d9746d1dc802add0, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
       objectReference: {fileID: 0}
@@ -2390,21 +2382,9 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 4879335273759965550, guid: 284319954072b084d9746d1dc802add0, type: 3}
-      propertyPath: m_Enabled
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 4997457504084492127, guid: 284319954072b084d9746d1dc802add0, type: 3}
-      propertyPath: m_IsActive
-      value: 1
-      objectReference: {fileID: 0}
     - target: {fileID: 7134645386033528164, guid: 284319954072b084d9746d1dc802add0, type: 3}
       propertyPath: m_Name
       value: Player
-      objectReference: {fileID: 0}
-    - target: {fileID: 8527328634378755058, guid: 284319954072b084d9746d1dc802add0, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0.98
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -2520,13 +2500,13 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4193808142324373626, guid: 10084dab28827ce4e97ddfe64e075ec1, type: 3}
+      propertyPath: m_Enabled
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 5634105686676631822, guid: 10084dab28827ce4e97ddfe64e075ec1, type: 3}
       propertyPath: m_Name
       value: Boss_Knight
-      objectReference: {fileID: 0}
-    - target: {fileID: 5634105686676631822, guid: 10084dab28827ce4e97ddfe64e075ec1, type: 3}
-      propertyPath: m_IsActive
-      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8806161565824676034, guid: 10084dab28827ce4e97ddfe64e075ec1, type: 3}
       propertyPath: player
