@@ -1,6 +1,7 @@
 
 using UnityEngine;
 
+// Oyun süresini ve Boss aþamasýný yönetir.
 public class GameLoop : MonoBehaviour
 {
     [Header("Game Settings")]
@@ -18,6 +19,16 @@ public class GameLoop : MonoBehaviour
         elapsedTime = 0f;
         gameStarted = true;
         bossPhase = false;
+
+        // Yeni oyun turunun geçici Coin bakiyesini sýfýrlar.
+        if (GameDataManager.Instance != null)
+        {
+            GameDataManager.Instance.StartNewRun();
+        }
+        else
+        {
+            Debug.LogError("GameDataManager bulunamadý!");
+        }
 
         Debug.Log("Harita 1 baþladý!");
     }
