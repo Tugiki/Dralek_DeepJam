@@ -83,8 +83,16 @@ public class PlayerHealth : MonoBehaviour
 
     private void Die()
     {
+        // Ölüm durumunu etkinleþtirir.
         isDead = true;
 
+        // Bu turda kazanýlan Coin'leri kalýcý bakiyeye aktarýr.
+        if (GameDataManager.Instance != null)
+        {
+            GameDataManager.Instance.BankRunCoins();
+        }
+
+        // Oyuncunun son skorunu liderlik tablosuna kaydeder.
         if (LeaderboardManager.Instance != null &&
             ScoreManager.Instance != null)
         {
@@ -92,22 +100,27 @@ public class PlayerHealth : MonoBehaviour
             LeaderboardManager.Instance.SaveScore(finalScore);
         }
 
+        // Liderlik tablosunu gösterir.
         if (LeaderboardManager.Instance != null)
         {
             LeaderboardManager.Instance.ShowLeaderboard();
         }
 
+        // Oyun sonu yazýsýný gösterir.
         if (gameOverText != null)
             gameOverText.gameObject.SetActive(true);
 
+        // Restart butonunu gösterir.
         if (restartButton != null)
             restartButton.SetActive(true);
 
         Debug.Log("Oyuncunun skoru kaydedildi!");
         Debug.Log("Oyuncunun caný bitti! Oyun durduruldu.");
 
+        // Oyunu durdurur.
         Time.timeScale = 0f;
     }
+
 
 
     private void UpdateHealthUI()

@@ -23,10 +23,13 @@ public class PlayerSaveData
     public List<SpecialUpgradeSaveData> specialUpgrades =
         new List<SpecialUpgradeSaveData>();
 
+    // Kilidi açýlmýþ karakterlerin kimlikleri.
+    public List<string> unlockedCharacterIds =
+        new List<string>();
+
     // Yeni ve varsayýlan bir oyuncu kayýt verisi oluþturur.
     public PlayerSaveData()
     {
         // Listeler baþlangýçta boþ oluþturulur.
     }
 }
-    

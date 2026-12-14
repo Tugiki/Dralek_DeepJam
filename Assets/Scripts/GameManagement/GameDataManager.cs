@@ -16,17 +16,23 @@ public class GameDataManager : MonoBehaviour
     // Oyun turunda toplanan geçici Coin miktarýný tutar.
     public int RunCoins { get; private set; } = 0;
 
+    // Tur Coin'lerinin ikinci kez aktarýlmasýný engeller.
+    private bool runCoinsBanked = false;
+
     // Yeni oyun turunu sýfýr Coin ile baþlatýr.
     public void StartNewRun()
     {
         RunCoins = 0;
-    }
+        runCoinsBanked = false;
 
+        // Sýfýrlanan Coin miktarýný arayüze bildirir.
+        OnRunCoinsChanged?.Invoke(RunCoins);
+    }
 
     // Oyun turunda geçici Coin miktarýný artýrýr.
     public void AddRunCoins(int amount)
     {
-        if (amount <= 0)
+        if (amount <= 0 || runCoinsBanked)
         {
             return;
         }
@@ -39,6 +45,46 @@ public class GameDataManager : MonoBehaviour
         Debug.Log("Tur Coin miktarý: " + RunCoins);
     }
 
+    // Tur boyunca kazanýlan Coin'leri kalýcý bakiyeye aktarýr.
+    public void BankRunCoins()
+    {
+        // Ayný turun Coin'leri daha önce aktarýldýysa iþlemi durdurur.
+        if (runCoinsBanked)
+        {
+            Debug.Log("Tur Coin'leri daha önce aktarýldý.");
+            return;
+        }
+
+        // Kayýt verisi yoksa aktarým yapmaz.
+        if (SaveData == null)
+        {
+            Debug.LogError("Coin aktarýmý yapýlamadý: Kayýt verisi bulunamadý!");
+            return;
+        }
+
+        // Tekrarlý aktarýmý engellemek için iþlemi iþaretler.
+        runCoinsBanked = true;
+
+        // Bu turda kazanýlan Coin miktarýný alýr.
+        int earnedCoins = RunCoins;
+
+        // Kazanýlan Coin'leri kalýcý bakiyeye ekler.
+        if (earnedCoins > 0)
+        {
+            SaveData.coins += earnedCoins;
+
+            // Güncel kalýcý bakiyeyi kayýt dosyasýna yazar.
+            SaveGame();
+        }
+
+        // Aktarým sonrasýnda geçici bakiyeyi sýfýrlar.
+        RunCoins = 0;
+
+        // Sýfýrlanan miktarý arayüze bildirir.
+        OnRunCoinsChanged?.Invoke(RunCoins);
+
+        Debug.Log("Tur tamamlandý. Kalýcý bakiyeye aktarýlan Coin: " + earnedCoins);
+    }
 
     private void Awake()
     {
@@ -82,6 +128,7 @@ public class GameDataManager : MonoBehaviour
 
         SaveSystem.Save(SaveData);
     }
+
 
     // Oyuncunun ortak Coin miktarýný artýrýr.
     public void AddCoins(int amount)
