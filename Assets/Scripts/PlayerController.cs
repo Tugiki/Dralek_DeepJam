@@ -39,7 +39,7 @@ public class PlayerController : MonoBehaviour
             facingDirection = -1f;
         }
 
-        if ((Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.UpArrow)) && isGrounded &&
+        if ((Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W)) && isGrounded &&
             !isGroundSlamming)
         {
             rb.linearVelocity = new Vector2(

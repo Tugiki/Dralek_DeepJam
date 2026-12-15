@@ -3857,6 +3857,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CharacterUnlockManager
   characters:
   - {fileID: 11400000, guid: f07d1fef15b96ef4aade01afbf999089, type: 2}
+  - {fileID: 11400000, guid: e14ff5911cf73db4fa2b649326200f75, type: 2}
+  - {fileID: 11400000, guid: ec16ad336fbf8e6458d3129fe2cbe96e, type: 2}
+  - {fileID: 11400000, guid: 1405b09fbd6aa7b4bac04af46995bd16, type: 2}
 --- !u!4 &1858886773
 Transform:
   m_ObjectHideFlags: 0
@@ -4115,6 +4118,51 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1914039900}
   m_CullTransparentMesh: 1
+--- !u!1 &1945818797
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1945818799}
+  - component: {fileID: 1945818798}
+  m_Layer: 0
+  m_Name: CharacterSelectionManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1945818798
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1945818797}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f8e140701faf7e46bda2b7c913b7e7d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CharacterSelectionManager
+  unlockManager: {fileID: 1858886772}
+--- !u!4 &1945818799
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1945818797}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 437.65405, y: 209.67703, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2000769905
 GameObject:
   m_ObjectHideFlags: 0
@@ -4216,3 +4264,4 @@ SceneRoots:
   - {fileID: 655620076}
   - {fileID: 1624384024}
   - {fileID: 1858886773}
+  - {fileID: 1945818799}
