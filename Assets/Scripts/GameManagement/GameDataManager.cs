@@ -117,17 +117,20 @@ public class GameDataManager : MonoBehaviour
         }
     }
 
-    // Bellekteki oyuncu verilerini dosyaya kaydeder.
-    public void SaveGame()
+    // Bellekteki oyuncu verilerini dosyaya kaydeder ve sonucu bildirir.
+    public bool SaveGame()
     {
         if (SaveData == null)
         {
             Debug.LogError("Kaydedilecek veri bulunamadý!");
-            return;
+            return false;
         }
 
-        SaveSystem.Save(SaveData);
+        // Kayýt sisteminden iþlemin sonucunu alýr.
+        return SaveSystem.Save(SaveData);
     }
+
+
 
 
     // Oyuncunun ortak Coin miktarýný artýrýr.

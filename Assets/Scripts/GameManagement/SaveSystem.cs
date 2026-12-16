@@ -23,13 +23,13 @@ public static class SaveSystem
     private static string BackupFilePath =>
         Path.Combine(SaveFolder, BackupFileName);
 
-    // Oyuncu verilerini JSON olarak kaydeder.
-    public static void Save(PlayerSaveData data)
+    // Oyuncu verilerini JSON olarak kaydeder ve sonucu bildirir.
+    public static bool Save(PlayerSaveData data)
     {
         if (data == null)
         {
             Debug.LogError("Kaydedilecek oyuncu verisi boþ!");
-            return;
+            return false;
         }
 
         try
@@ -47,11 +47,13 @@ public static class SaveSystem
             File.WriteAllText(MainFilePath, json);
 
             Debug.Log("Oyuncu verileri kaydedildi.");
+            return true;
         }
         catch (System.Exception exception)
         {
             // Kayýt sýrasýnda oluþan hatayý Console'a bildirir.
             Debug.LogError("Kayýt hatasý: " + exception.Message);
+            return false;
         }
     }
 
