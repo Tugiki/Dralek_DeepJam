@@ -10,6 +10,12 @@ public class GameDataManager : MonoBehaviour
     // Oyuncunun bütün kayýt verilerini bellekte tutar.
     public PlayerSaveData SaveData { get; private set; }
 
+    // Seçili karakterin yükseltmeler dahil maksimum caný.
+    public int CharacterHealth { get; private set; } = 5;
+
+    // Seçili karakterin yükseltmeler dahil hareket hýzý.
+    public float CharacterMoveSpeed { get; private set; } = 5f;
+
     // Tur Coin miktarý deðiþtiðinde arayüzü bilgilendirir.
     public static event System.Action<int> OnRunCoinsChanged;
 
@@ -18,6 +24,13 @@ public class GameDataManager : MonoBehaviour
 
     // Tur Coin'lerinin ikinci kez aktarýlmasýný engeller.
     private bool runCoinsBanked = false;
+
+    // Hesaplanan karakter özelliklerini oyun sahnesine aktarýlmak üzere saklar.
+    public void SetCharacterStats(int health, float moveSpeed)
+    {
+        CharacterHealth = health;
+        CharacterMoveSpeed = moveSpeed;
+    }
 
     // Yeni oyun turunu sýfýr Coin ile baþlatýr.
     public void StartNewRun()

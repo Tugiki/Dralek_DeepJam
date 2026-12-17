@@ -28,7 +28,15 @@ public class PlayerHealth : MonoBehaviour
             originalColor = spriteRenderer.color;
         }
 
+        // Hesaplanan maksimum can deðerini merkezi veri yöneticisinden alýr.
+        if (GameDataManager.Instance != null)
+        {
+            maxHealth = GameDataManager.Instance.CharacterHealth;
+        }
+
+        // Oyuncuyu maksimum canýyla baþlatýr.
         currentHealth = maxHealth;
+
         isDead = false;
 
         UpdateHealthUI();

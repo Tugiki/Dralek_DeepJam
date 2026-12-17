@@ -33,7 +33,7 @@ public class CharacterData : ScriptableObject
 
     // Karakterin temel hareket hýzýný belirler.
     [Min(0.1f)]
-    public float baseMoveSpeed = 5f;
+    public float baseMoveSpeed = 3f;
 
     // Karakterin oyun içindeki görsel nesnesi.
     [Header("Karakter Görseli")]

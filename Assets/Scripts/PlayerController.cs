@@ -3,8 +3,8 @@ using UnityEngine;
 
 public class PlayerController : MonoBehaviour
 {
-    [SerializeField] private float moveSpeed = 5f;
-    [SerializeField] private float jumpForce = 10f;
+    [SerializeField] private float moveSpeed = 3f;
+    [SerializeField] private float jumpForce = 12f;
     [SerializeField] private float slamSpeed = 20f;
 
     private Rigidbody2D rb;
@@ -21,6 +21,14 @@ public class PlayerController : MonoBehaviour
     {
         rb = GetComponent<Rigidbody2D>();
         animator = GetComponent<Animator>();
+
+        // Yükseltmeler dahil hareket hýzýný merkezi veri yöneticisinden alýr.
+        if (GameDataManager.Instance != null)
+        {
+            moveSpeed = GameDataManager.Instance.CharacterMoveSpeed;
+        }
+
+        // Oyuncunun baþlangýç hareket yönünü belirler.
         horizontalInput = 1f;
     }
 

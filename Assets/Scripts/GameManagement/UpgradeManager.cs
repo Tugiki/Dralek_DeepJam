@@ -85,6 +85,24 @@ public class UpgradeManager : MonoBehaviour
         return 0;
     }
 
+    // Karakterin yükseltmeden kazandýðý toplam özellik artýþýný hesaplar.
+    public float GetUpgradeValue(string characterId, string upgradeId)
+    {
+        // Ýlgili yükseltme tanýmýný bulur.
+        foreach (UpgradeData upgrade in upgrades)
+        {
+            if (upgrade != null && upgrade.upgradeId == upgradeId)
+            {
+                // Kayýtlý seviyeyi, seviye baþýna artýþla çarpar.
+                return GetUpgradeLevel(characterId, upgradeId)
+                    * upgrade.valuePerLevel;
+            }
+        }
+
+        // Yükseltme tanýmý bulunamazsa artýþ uygulanmaz.
+        return 0f;
+    }
+
     // Bir yükseltmenin sonraki seviyesinin Coin maliyetini hesaplar.
     public int GetUpgradeCost(string characterId, string upgradeId)
     {
