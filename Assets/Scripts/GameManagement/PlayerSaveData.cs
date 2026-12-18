@@ -1,5 +1,3 @@
-
-using System;
 using System.Collections.Generic;
 
 // Oyuncunun bütün kalýcý ilerleme bilgilerini tutar.
@@ -26,10 +24,4 @@ public class PlayerSaveData
     // Kilidi açýlmýþ karakterlerin kimlikleri.
     public List<string> unlockedCharacterIds =
         new List<string>();
-
-    // Yeni ve varsayýlan bir oyuncu kayýt verisi oluþturur.
-    public PlayerSaveData()
-    {
-        // Listeler baþlangýçta boþ oluþturulur.
-    }
 }
