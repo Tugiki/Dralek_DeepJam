@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -13,29 +12,22 @@ public class MainMenuController : MonoBehaviour
     [SerializeField] private GameObject upgradesPanel;
 
     [Header("Yükseltme Sistemi")]
-    // Seçili karakterin temel bilgilerine eriþim saðlar.
     [SerializeField] private CharacterSelectionManager characterSelectionManager;
-    // Mevcut yükseltme yöneticisine eriþim saðlar.
     [SerializeField] private UpgradeManager upgradeManager;
-
-    // Saðlýk yükseltmesinin bilgilerini gösteren metin.
     [SerializeField] private TMP_Text healthUpgradeText;
-
-    // Hareket hýzý yükseltmesinin bilgilerini gösteren metin.
     [SerializeField] private TMP_Text moveSpeedUpgradeText;
-
-    // Saðlýk yükseltme butonu.
     [SerializeField] private Button healthUpgradeButton;
-
-    // Hareket hýzý yükseltme butonu.
     [SerializeField] private Button moveSpeedUpgradeButton;
 
     [Header("Kalýcý Coin Göstergesi")]
     [SerializeField] private TMP_Text permanentCoinText;
 
+    // Seçili karakterin kayýtlý kimliðini getirir.
+    private string SelectedCharacterId =>
+        GameDataManager.Instance.SaveData.selectedCharacterId;
+
     private void Start()
     {
-        // Ana menü açýldýðýnda kalýcý Coin miktarýný gösterir.
         UpdatePermanentCoinUI();
     }
 
@@ -55,58 +47,58 @@ public class MainMenuController : MonoBehaviour
             return;
         }
 
-        // Kayýtlý kalýcý Coin miktarýný ekranda gösterir.
-        int coins = GameDataManager.Instance.SaveData.coins;
-        permanentCoinText.text = "Coin: " + coins;
+        permanentCoinText.text =
+            "Coin: " + GameDataManager.Instance.SaveData.coins;
     }
 
     // Seçili karakterin belirtilen özelliðini yükseltir.
     public void UpgradeCharacter(string upgradeId)
     {
-        // Seçili karakterin kimliðini alýr.
-        string characterId = GameDataManager.Instance.SaveData.selectedCharacterId;
-
-        // Yükseltme baþarýlýysa arayüzü günceller.
-        if (upgradeManager.TryUpgrade(characterId, upgradeId))
+        if (upgradeManager.TryUpgrade(SelectedCharacterId, upgradeId))
         {
             UpdateUpgradesUI();
             UpdatePermanentCoinUI();
         }
     }
 
-    // Seçili karakterin yükseltme bilgilerini arayüzde gösterir.
+    // Bütün yükseltme alanlarýný günceller.
     private void UpdateUpgradesUI()
     {
-        // Seçili karakterin kimliðini kayýt verisinden alýr.
-        string characterId = GameDataManager.Instance.SaveData.selectedCharacterId;
+        UpdateUpgradeUI(
+            "health",
+            "HEALTH",
+            healthUpgradeText,
+            healthUpgradeButton
+        );
 
-        // Saðlýk yükseltmesinin seviyesini ve maliyetini alýr.
-        int healthLevel = upgradeManager.GetUpgradeLevel(characterId, "health");
-        int healthCost = upgradeManager.GetUpgradeCost(characterId, "health");
+        UpdateUpgradeUI(
+            "moveSpeed",
+            "MOVE SPEED",
+            moveSpeedUpgradeText,
+            moveSpeedUpgradeButton
+        );
+    }
 
-        // Hareket hýzý yükseltmesinin seviyesini ve maliyetini alýr.
-        int moveSpeedLevel = upgradeManager.GetUpgradeLevel(characterId, "moveSpeed");
-        int moveSpeedCost = upgradeManager.GetUpgradeCost(characterId, "moveSpeed");
+    // Belirtilen yükseltmenin metnini ve buton durumunu günceller.
+    private void UpdateUpgradeUI(
+        string upgradeId,
+        string title,
+        TMP_Text upgradeText,
+        Button upgradeButton)
+    {
+        string characterId = SelectedCharacterId;
 
-        // Saðlýk yükseltmesinin bilgilerini gösterir.
-        healthUpgradeText.text =
-            "HEALTH\nLevel: " + healthLevel +
-            "\nCost: " + healthCost;
+        int level = upgradeManager.GetUpgradeLevel(characterId, upgradeId);
+        int cost = upgradeManager.GetUpgradeCost(characterId, upgradeId);
 
-        // Hareket hýzý yükseltmesinin bilgilerini gösterir.
-        moveSpeedUpgradeText.text =
-            "MOVE SPEED\nLevel: " + moveSpeedLevel +
-            "\nCost: " + moveSpeedCost;
+        // Yükseltmenin seviyesini ve maliyetini gösterir.
+        upgradeText.text =
+            title + "\nLevel: " + level +
+            "\nCost: " + cost;
 
-        // Saðlýk yükseltmesi yapýlabiliyorsa butonu etkinleþtirir.
-        healthUpgradeButton.interactable =
-            upgradeManager.CanUpgrade(characterId, "health") &&
-            upgradeManager.HasEnoughCoins(characterId, "health");
-
-        // Hareket hýzý yükseltmesi yapýlabiliyorsa butonu etkinleþtirir.
-        moveSpeedUpgradeButton.interactable =
-            upgradeManager.CanUpgrade(characterId, "moveSpeed") &&
-            upgradeManager.HasEnoughCoins(characterId, "moveSpeed");
+        // Yükseltme koþullarý uygunsa butonu etkinleþtirir.
+        upgradeButton.interactable =
+            upgradeManager.HasEnoughCoins(characterId, upgradeId);
     }
 
     // Yükseltme ekranýný açar.
@@ -115,7 +107,6 @@ public class MainMenuController : MonoBehaviour
         mainMenuPanel.SetActive(false);
         upgradesPanel.SetActive(true);
 
-        // Seçili karakterin güncel yükseltme bilgilerini gösterir.
         UpdateUpgradesUI();
     }
 
@@ -143,10 +134,8 @@ public class MainMenuController : MonoBehaviour
     // Solo modunu seçili karakterin güncel özellikleriyle baþlatýr.
     public void StartSoloGame()
     {
-        // Seçili karakterin temel bilgilerini alýr.
         CharacterData character = characterSelectionManager.SelectedCharacter;
 
-        // Karakter seçimi bulunamadýysa oyunu baþlatmaz.
         if (character == null)
         {
             Debug.LogWarning("Seçili karakter bulunamadý!");
@@ -168,7 +157,7 @@ public class MainMenuController : MonoBehaviour
         SceneManager.LoadScene("MainScene");
     }
 
-    // Quit butonuna basýldýðýnda oyundan çýkar.
+    // Oyundan çýkar.
     public void QuitGame()
     {
         Application.Quit();

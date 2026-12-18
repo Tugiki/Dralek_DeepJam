@@ -343,6 +343,7 @@ MonoBehaviour:
   moveSpeed: 3
   jumpForce: 12
   slamSpeed: 20
+  slamDelay: 0.15
 --- !u!114 &151595273573008965
 MonoBehaviour:
   m_ObjectHideFlags: 0

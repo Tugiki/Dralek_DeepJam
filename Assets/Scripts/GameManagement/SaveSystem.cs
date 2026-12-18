@@ -1,29 +1,28 @@
-
 using System.IO;
 using UnityEngine;
 
-// Oyuncu kayýtlarýný JSON dosyalarýnda saklar ve yükler.
+// Oyuncunun kalýcý verilerini dosyaya kaydeder ve yükler.
 public static class SaveSystem
 {
-    // Ana kayýt dosyasýnýn adý.
+    // Kayýt dosyalarýnýn isimleri.
     private const string MainFileName = "playerdata.json";
-
-    // Yedek kayýt dosyasýnýn adý.
     private const string BackupFileName = "playerdata_backup.json";
+    private const string TempFileName = "playerdata_temp.json";
 
     // Kayýt dosyalarýnýn bulunduðu klasör.
-    private static string SaveFolder =>
-        Application.persistentDataPath;
+    private static string SaveFolder => Application.persistentDataPath;
 
-    // Ana kayýt dosyasýnýn tam yolu.
+    // Kayýt dosyalarýnýn tam konumlarý.
     private static string MainFilePath =>
         Path.Combine(SaveFolder, MainFileName);
 
-    // Yedek kayýt dosyasýnýn tam yolu.
     private static string BackupFilePath =>
         Path.Combine(SaveFolder, BackupFileName);
 
-    // Oyuncu verilerini JSON olarak kaydeder ve sonucu bildirir.
+    private static string TempFilePath =>
+        Path.Combine(SaveFolder, TempFileName);
+
+    // Oyuncu verilerini güvenli þekilde kaydeder.
     public static bool Save(PlayerSaveData data)
     {
         if (data == null)
@@ -34,33 +33,69 @@ public static class SaveSystem
 
         try
         {
-            // Oyuncu verilerini okunabilir JSON metnine dönüþtürür.
+            // Kayýt klasörünün mevcut olmasýný saðlar.
+            Directory.CreateDirectory(SaveFolder);
+
+            // Oyuncu verilerini JSON biçimine dönüþtürür.
             string json = JsonUtility.ToJson(data, true);
 
-            // Mevcut ana kayýt varsa önce yedeðini oluþturur.
+            // Önce geçici kayýt dosyasýný oluþturur.
+            File.WriteAllText(TempFilePath, json);
+
             if (File.Exists(MainFilePath))
             {
-                File.Copy(MainFilePath, BackupFilePath, true);
+                // Ana kayýt dosyasýnýn okunabilirliðini kontrol eder.
+                bool mainFileValid =
+                    TryLoadFile(MainFilePath) != null;
+
+                // Ana kayýt geçerliyse eski kaydý yedekler.
+                // Geçersizse mevcut yedek dosyayý korur.
+                File.Replace(
+                    TempFilePath,
+                    MainFilePath,
+                    mainFileValid ? BackupFilePath : null
+                );
+            }
+            else
+            {
+                // Ýlk kayýt dosyasýný oluþturur.
+                File.Move(TempFilePath, MainFilePath);
             }
 
-            // Yeni kayýt verisini ana dosyaya yazar.
-            File.WriteAllText(MainFilePath, json);
+            Debug.Log("Oyuncu verileri kaydedildi!");
 
-            Debug.Log("Oyuncu verileri kaydedildi.");
             return true;
         }
         catch (System.Exception exception)
         {
-            // Kayýt sýrasýnda oluþan hatayý Console'a bildirir.
             Debug.LogError("Kayýt hatasý: " + exception.Message);
+
             return false;
+        }
+        finally
+        {
+            // Ýþlem sonrasýnda kalan geçici dosyayý temizler.
+            try
+            {
+                if (File.Exists(TempFilePath))
+                {
+                    File.Delete(TempFilePath);
+                }
+            }
+            catch (System.Exception exception)
+            {
+                Debug.LogWarning(
+                    "Geçici kayýt dosyasý temizlenemedi: " +
+                    exception.Message
+                );
+            }
         }
     }
 
-    // Oyuncu verilerini ana dosyadan veya yedekten yükler.
+    // Oyuncunun kalýcý kayýt verilerini yükler.
     public static PlayerSaveData Load()
     {
-        // Önce ana kayýt dosyasýný denemeye çalýþýr.
+        // Öncelikle ana kayýt dosyasýný yüklemeyi dener.
         PlayerSaveData data = TryLoadFile(MainFilePath);
 
         if (data != null)
@@ -69,7 +104,7 @@ public static class SaveSystem
             return data;
         }
 
-        // Ana dosya okunamazsa yedek dosyayý dener.
+        // Ana kayýt yüklenemezse yedek dosyayý kullanýr.
         data = TryLoadFile(BackupFilePath);
 
         if (data != null)
@@ -78,33 +113,33 @@ public static class SaveSystem
             return data;
         }
 
-        // Ýki dosya da kullanýlamýyorsa yeni kayýt oluþturur.
+        // Kullanýlabilir kayýt bulunamazsa yeni veri oluþturur.
         Debug.Log("Kayýt bulunamadý. Yeni oyuncu verisi oluþturuldu.");
+
         return new PlayerSaveData();
     }
 
-    // Belirtilen dosyayý okuyup oyuncu verisine dönüþtürür.
+    // Belirtilen kayýt dosyasýný okumayý dener.
     private static PlayerSaveData TryLoadFile(string filePath)
     {
-        if (!File.Exists(filePath))
-        {
-            return null;
-        }
-
         try
         {
-            // Dosyanýn içindeki JSON metnini okur.
+            if (!File.Exists(filePath))
+            {
+                return null;
+            }
+
             string json = File.ReadAllText(filePath);
 
-            // JSON metnini oyuncu veri sýnýfýna dönüþtürür.
-            PlayerSaveData data =
-                JsonUtility.FromJson<PlayerSaveData>(json);
+            if (string.IsNullOrWhiteSpace(json))
+            {
+                return null;
+            }
 
-            return data;
+            return JsonUtility.FromJson<PlayerSaveData>(json);
         }
         catch (System.Exception exception)
         {
-            // Dosya okunamazsa hatayý bildirir ve diðer dosyayý denemeye izin verir.
             Debug.LogWarning(
                 "Kayýt dosyasý okunamadý: " + exception.Message
             );

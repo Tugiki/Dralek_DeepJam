@@ -1,17 +1,21 @@
-
 using UnityEngine;
 using TMPro;
 
+// Oyuncunun canýný, hasar efektini ve oyun sonunu yönetir.
 public class PlayerHealth : MonoBehaviour
 {
     [SerializeField] private int maxHealth = 5;
 
     private int currentHealth;
     private bool isDead;
+
     private SpriteRenderer spriteRenderer;
     private Color originalColor;
-    private int flashCount = 3;
-    private float flashInterval = 0.05f;
+
+    // Hasar efektinin ayarlarý.
+    private const int FlashCount = 3;
+    private const float FlashInterval = 0.05f;
+    private int remainingFlashes;
 
     [SerializeField] private TMP_Text healthText;
     [SerializeField] private TMP_Text gameOverText;
@@ -28,7 +32,7 @@ public class PlayerHealth : MonoBehaviour
             originalColor = spriteRenderer.color;
         }
 
-        // Hesaplanan maksimum can deðerini merkezi veri yöneticisinden alýr.
+        // Yükseltmeler dahil maksimum can deðerini alýr.
         if (GameDataManager.Instance != null)
         {
             maxHealth = GameDataManager.Instance.CharacterHealth;
@@ -37,10 +41,9 @@ public class PlayerHealth : MonoBehaviour
         // Oyuncuyu maksimum canýyla baþlatýr.
         currentHealth = maxHealth;
 
-        isDead = false;
-
         UpdateHealthUI();
 
+        // Oyun sonu arayüzünü baþlangýçta gizler.
         if (gameOverText != null)
         {
             gameOverText.gameObject.SetActive(false);
@@ -54,16 +57,18 @@ public class PlayerHealth : MonoBehaviour
         Debug.Log("Oyuncunun caný: " + currentHealth);
     }
 
+    // Oyuncunun aldýðý hasarý iþler.
     public void TakeDamage(int damage)
     {
-        if(isDead)
+        if (isDead)
         {
             return;
         }
 
-        currentHealth -= damage;
-        currentHealth = Mathf.Max(currentHealth, 0);
+        // Can deðerinin sýfýrýn altýna düþmesini engeller.
+        currentHealth = Mathf.Max(0, currentHealth - damage);
 
+        // Hasar alýndýðýnda Combo sýfýrlanýr.
         if (ScoreManager.Instance != null)
         {
             ScoreManager.Instance.ResetCombo();
@@ -71,66 +76,79 @@ public class PlayerHealth : MonoBehaviour
 
         UpdateHealthUI();
 
-        if (spriteRenderer != null)
-        {
-            spriteRenderer.color = Color.red;
-            CancelInvoke(nameof(ResetColor));
-            CancelInvoke(nameof(FlashPlayer));
-            flashCount = 3;
-            Invoke(nameof(FlashPlayer), flashInterval);
-        }
-
         Debug.Log("Oyuncu hasar aldý! Kalan can: " + currentHealth);
 
+        // Can bittiyse oyun sonu iþlemlerini baþlatýr.
         if (currentHealth <= 0)
         {
             Die();
+            return;
+        }
+
+        // Hasar efektini baþlatýr.
+        if (spriteRenderer != null)
+        {
+            CancelInvoke(nameof(FlashPlayer));
+
+            spriteRenderer.enabled = true;
+            spriteRenderer.color = Color.red;
+
+            remainingFlashes = FlashCount;
+
+            Invoke(nameof(FlashPlayer), FlashInterval);
         }
     }
 
-
+    // Oyun sonu iþlemlerini gerçekleþtirir.
     private void Die()
     {
-        // Ölüm durumunu etkinleþtirir.
         isDead = true;
 
-        // Bu turda kazanýlan Coin'leri kalýcý bakiyeye aktarýr.
+        // Devam eden hasar efektini sonlandýrýr.
+        CancelInvoke(nameof(FlashPlayer));
+
+        if (spriteRenderer != null)
+        {
+            spriteRenderer.enabled = true;
+            spriteRenderer.color = originalColor;
+        }
+
+        // Tur Coin'lerini kalýcý bakiyeye aktarýr.
         if (GameDataManager.Instance != null)
         {
             GameDataManager.Instance.BankRunCoins();
         }
 
-        // Oyuncunun son skorunu liderlik tablosuna kaydeder.
-        if (LeaderboardManager.Instance != null &&
-            ScoreManager.Instance != null)
-        {
-            int finalScore = ScoreManager.Instance.GetScore();
-            LeaderboardManager.Instance.SaveScore(finalScore);
-        }
-
-        // Liderlik tablosunu gösterir.
+        // Skoru kaydeder ve liderlik tablosunu gösterir.
         if (LeaderboardManager.Instance != null)
         {
+            if (ScoreManager.Instance != null)
+            {
+                LeaderboardManager.Instance.SaveScore(
+                    ScoreManager.Instance.GetScore()
+                );
+            }
+
             LeaderboardManager.Instance.ShowLeaderboard();
         }
 
-        // Oyun sonu yazýsýný gösterir.
+        // Oyun sonu arayüzünü gösterir.
         if (gameOverText != null)
+        {
             gameOverText.gameObject.SetActive(true);
+        }
 
-        // Restart butonunu gösterir.
         if (restartButton != null)
+        {
             restartButton.SetActive(true);
+        }
 
-        Debug.Log("Oyuncunun skoru kaydedildi!");
         Debug.Log("Oyuncunun caný bitti! Oyun durduruldu.");
 
-        // Oyunu durdurur.
         Time.timeScale = 0f;
     }
 
-
-
+    // Can miktarýný ve gösterge rengini günceller.
     private void UpdateHealthUI()
     {
         if (healthText == null)
@@ -154,6 +172,7 @@ public class PlayerHealth : MonoBehaviour
         }
     }
 
+    // Hasar alýndýðýnda yanýp sönme efektini uygular.
     private void FlashPlayer()
     {
         if (spriteRenderer == null || isDead)
@@ -163,26 +182,17 @@ public class PlayerHealth : MonoBehaviour
 
         spriteRenderer.enabled = !spriteRenderer.enabled;
 
-        flashCount--;
+        remainingFlashes--;
 
-        if (flashCount > 0)
+        if (remainingFlashes > 0)
         {
-            Invoke(nameof(FlashPlayer), flashInterval);
+            Invoke(nameof(FlashPlayer), FlashInterval);
         }
         else
         {
+            // Efekt tamamlandýðýnda normal görünüme döner.
             spriteRenderer.enabled = true;
-            ResetColor();
-            flashCount = 3;
-        }
-    }
-
-    private void ResetColor()
-    {
-        if (spriteRenderer != null)
-        {
             spriteRenderer.color = originalColor;
         }
     }
 }
-

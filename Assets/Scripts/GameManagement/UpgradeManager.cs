@@ -1,18 +1,36 @@
-
 using System.Collections.Generic;
 using UnityEngine;
 
-// Karakterlerin baðýmsýz yükseltme iþlemlerini yönetir.
+// Karakter yükseltmelerini ve satýn alma iþlemlerini yönetir.
 public class UpgradeManager : MonoBehaviour
 {
-    // Kullanýlabilecek yükseltme tanýmlarýný Inspector üzerinden alýr.
     [Header("Yükseltme Tanýmlarý")]
     [SerializeField] private UpgradeData[] upgrades;
 
-    // Yükseltme tanýmlarýnýn dýþarýdan okunmasýný saðlar.
     public UpgradeData[] Upgrades => upgrades;
 
-    // Bir karakterin kayýtlý yükseltme verisini bulur.
+    // Kimliðine göre yükseltme tanýmýný bulur.
+    private UpgradeData GetUpgradeData(string upgradeId)
+    {
+        if (upgrades == null ||
+            string.IsNullOrWhiteSpace(upgradeId))
+        {
+            return null;
+        }
+
+        foreach (UpgradeData upgrade in upgrades)
+        {
+            if (upgrade != null &&
+                upgrade.upgradeId == upgradeId)
+            {
+                return upgrade;
+            }
+        }
+
+        return null;
+    }
+
+    // Karakterin kayýt verisini bulur veya oluþturur.
     private CharacterSaveData GetCharacterSaveData(string characterId)
     {
         if (GameDataManager.Instance == null ||
@@ -22,19 +40,14 @@ public class UpgradeManager : MonoBehaviour
             return null;
         }
 
-        // Karakter kayýt listesini alýr.
-        List<CharacterSaveData> characters =
-            GameDataManager.Instance.SaveData.characters;
+        PlayerSaveData saveData = GameDataManager.Instance.SaveData;
 
-        // Kayýt listesi null ise yeniden oluþturur.
-        if (characters == null)
+        if (saveData.characters == null)
         {
-            characters = new List<CharacterSaveData>();
-            GameDataManager.Instance.SaveData.characters = characters;
+            saveData.characters = new List<CharacterSaveData>();
         }
 
-        // Ýstenen karakterin kayýt verisini arar.
-        foreach (CharacterSaveData character in characters)
+        foreach (CharacterSaveData character in saveData.characters)
         {
             if (character != null &&
                 character.characterId == characterId)
@@ -43,238 +56,148 @@ public class UpgradeManager : MonoBehaviour
             }
         }
 
-        // Kayýt bulunamazsa yeni karakter kaydý oluþturur.
-        CharacterSaveData newCharacter = new CharacterSaveData(characterId);
+        CharacterSaveData newCharacter =
+            new CharacterSaveData(characterId);
 
-        characters.Add(newCharacter);
+        saveData.characters.Add(newCharacter);
 
         return newCharacter;
     }
 
-    // Bir karakterin belirli yükseltmedeki mevcut seviyesini getirir.
-    public int GetUpgradeLevel(string characterId, string upgradeId)
+    // Karakterin belirli bir yükseltme kaydýný bulur.
+    private UpgradeSaveData GetUpgradeSaveData(
+        CharacterSaveData characterData,
+        string upgradeId)
     {
-        // Karakterin kayýt verisini alýr.
-        CharacterSaveData characterData =
-            GetCharacterSaveData(characterId);
-
         if (characterData == null ||
+            characterData.upgrades == null ||
             string.IsNullOrWhiteSpace(upgradeId))
         {
-            return 0;
+            return null;
         }
 
-        // Yükseltme kayýt listesi null ise baþlangýç seviyesini döndürür.
-        if (characterData.upgrades == null)
-        {
-            characterData.upgrades = new List<UpgradeSaveData>();
-            return 0;
-        }
-
-        // Ýstenen yükseltmenin kayýtlý seviyesini arar.
         foreach (UpgradeSaveData upgrade in characterData.upgrades)
         {
             if (upgrade != null &&
                 upgrade.upgradeId == upgradeId)
             {
-                return Mathf.Max(0, upgrade.level);
+                return upgrade;
             }
         }
 
-        // Henüz kayýt bulunmuyorsa baþlangýç seviyesi sýfýrdýr.
-        return 0;
+        return null;
     }
 
-    // Karakterin yükseltmeden kazandýðý toplam özellik artýþýný hesaplar.
+    // Yükseltmenin mevcut seviyesini döndürür.
+    public int GetUpgradeLevel(string characterId, string upgradeId)
+    {
+        CharacterSaveData characterData =
+            GetCharacterSaveData(characterId);
+
+        UpgradeSaveData upgradeSave =
+            GetUpgradeSaveData(characterData, upgradeId);
+
+        return upgradeSave != null
+            ? Mathf.Max(0, upgradeSave.level)
+            : 0;
+    }
+
+    // Yükseltmenin karaktere saðladýðý toplam deðeri hesaplar.
     public float GetUpgradeValue(string characterId, string upgradeId)
     {
-        // Ýlgili yükseltme tanýmýný bulur.
-        foreach (UpgradeData upgrade in upgrades)
+        UpgradeData upgrade = GetUpgradeData(upgradeId);
+
+        if (upgrade == null)
         {
-            if (upgrade != null && upgrade.upgradeId == upgradeId)
-            {
-                // Kayýtlý seviyeyi, seviye baþýna artýþla çarpar.
-                return GetUpgradeLevel(characterId, upgradeId)
-                    * upgrade.valuePerLevel;
-            }
+            return 0f;
         }
 
-        // Yükseltme tanýmý bulunamazsa artýþ uygulanmaz.
-        return 0f;
+        return GetUpgradeLevel(characterId, upgradeId) *
+               upgrade.valuePerLevel;
     }
 
-    // Bir yükseltmenin sonraki seviyesinin Coin maliyetini hesaplar.
+    // Bir sonraki yükseltmenin maliyetini hesaplar.
     public int GetUpgradeCost(string characterId, string upgradeId)
     {
-        // Yükseltme kimliðinin geçerli olup olmadýðýný kontrol eder.
-        if (string.IsNullOrWhiteSpace(characterId) ||
-            string.IsNullOrWhiteSpace(upgradeId))
+        UpgradeData upgrade = GetUpgradeData(upgradeId);
+
+        if (upgrade == null ||
+            string.IsNullOrWhiteSpace(characterId))
         {
             return -1;
         }
 
-        // Ýstenen yükseltme tanýmýný bulur.
-        UpgradeData upgradeData = null;
+        int level = GetUpgradeLevel(characterId, upgradeId);
 
-        if (upgrades == null)
-        {
-            return -1;
-        }
+        long cost = (long)upgrade.baseCost +
+                    (long)level * upgrade.costIncreasePerLevel;
 
-        // Yükseltme tanýmlarý arasýnda arama yapar.
-        foreach (UpgradeData upgrade in upgrades)
-        {
-            // Geçersiz veya boþ kimlikli tanýmlarý atlar.
-            if (upgrade == null ||
-                string.IsNullOrWhiteSpace(upgrade.upgradeId))
-            {
-                continue;
-            }
-
-            // Ýstenen yükseltme tanýmýný bulur.
-            if (upgrade.upgradeId == upgradeId)
-            {
-                upgradeData = upgrade;
-                break;
-            }
-        }
-
-        // Yükseltme tanýmý bulunamazsa geçersiz deðer döndürür.
-        if (upgradeData == null)
-        {
-            return -1;
-        }
-
-        // Karakterin mevcut yükseltme seviyesini alýr.
-        int currentLevel = GetUpgradeLevel(characterId, upgradeId);
-
-        // Yükseltme maliyetini hesaplar.
-        long calculatedCost = (long)upgradeData.baseCost +
-            ((long)currentLevel * upgradeData.costIncreasePerLevel);
-
-        // Maliyetin negatif olmasýný engeller.
-        if (calculatedCost < 0)
-        {
-            return 0;
-        }
-
-        // Maliyetin int sýnýrýný aþmasýný engeller.
-        if (calculatedCost > int.MaxValue)
-        {
-            return int.MaxValue;
-        }
-
-        // Hesaplanan maliyeti döndürür.
-        return (int)calculatedCost;
+        return (int)System.Math.Max(
+            0L,
+            System.Math.Min(cost, int.MaxValue)
+        );
     }
 
-    // Bir karakterin yükseltme için kullanýlabilir olup olmadýðýný kontrol eder.
+    // Karakterin yükseltme yapmaya uygun olup olmadýðýný kontrol eder.
     public bool CanUpgrade(string characterId, string upgradeId)
     {
-        // Karakter ve yükseltme kimliklerini kontrol eder.
         if (string.IsNullOrWhiteSpace(characterId) ||
-            string.IsNullOrWhiteSpace(upgradeId))
+            GetUpgradeData(upgradeId) == null)
         {
             return false;
         }
 
-        // Karakter kilit sistemine eriþir.
         CharacterUnlockManager unlockManager =
             FindFirstObjectByType<CharacterUnlockManager>();
 
-        // Kilit yöneticisinin ve karakter listesinin kullanýlabilir olduðunu kontrol eder.
         if (unlockManager == null ||
-            unlockManager.Characters == null ||
             !unlockManager.IsCharacterUnlocked(characterId))
         {
             return false;
         }
 
-        // Karakter tanýmýný bulur.
-        CharacterData characterData = null;
+        // Karakter tanýmýný merkezi karakter sisteminden alýr.
+        CharacterData character =
+            unlockManager.FindCharacter(characterId);
 
-        foreach (CharacterData character in unlockManager.Characters)
-        {
-            if (character != null &&
-                character.characterId == characterId)
-            {
-                characterData = character;
-                break;
-            }
-        }
-
-        if (characterData == null)
+        if (character == null)
         {
             return false;
         }
 
-        // Yükseltme tanýmýnýn mevcut olduðunu kontrol eder.
-        if (upgrades == null)
-        {
-            return false;
-        }
-
-        bool upgradeExists = false;
-
-        foreach (UpgradeData upgrade in upgrades)
-        {
-            if (upgrade != null &&
-                upgrade.upgradeId == upgradeId)
-            {
-                upgradeExists = true;
-                break;
-            }
-        }
-
-        if (!upgradeExists)
-        {
-            return false;
-        }
-
-        // Mevcut seviyenin maksimum seviyenin altýnda olduðunu kontrol eder.
+        // Maksimum yükseltme seviyesini kontrol eder.
         return GetUpgradeLevel(characterId, upgradeId) <
-            characterData.maxUpgradeLevel;
+               character.maxUpgradeLevel;
     }
 
-    // Oyuncunun yükseltme için yeterli Coin miktarýna sahip olup olmadýðýný kontrol eder.
+    // Oyuncunun yükseltme için yeterli Coin'i olup olmadýðýný kontrol eder.
     public bool HasEnoughCoins(string characterId, string upgradeId)
     {
-        // Yükseltmenin yapýlabilir olduðunu kontrol eder.
-        if (!CanUpgrade(characterId, upgradeId))
-        {
-            return false;
-        }
-
-        // Kalýcý kayýt sisteminin mevcut olduðunu kontrol eder.
-        if (GameDataManager.Instance == null ||
+        if (!CanUpgrade(characterId, upgradeId) ||
+            GameDataManager.Instance == null ||
             GameDataManager.Instance.SaveData == null)
         {
             return false;
         }
 
-        // Yükseltmenin maliyetini hesaplar.
         int cost = GetUpgradeCost(characterId, upgradeId);
 
-        if (cost < 0)
-        {
-            return false;
-        }
-
-        // Oyuncunun Coin bakiyesini kontrol eder.
-        return GameDataManager.Instance.SaveData.coins >= cost;
+        return cost >= 0 &&
+               GameDataManager.Instance.SaveData.coins >= cost;
     }
 
-    // Bir karakterin yükseltmesini Coin harcayarak satýn alýr.
+    // Yükseltme satýn alma iþlemini gerçekleþtirir.
     public bool TryUpgrade(string characterId, string upgradeId)
     {
-        // Yükseltme koþullarýný kontrol eder.
         if (!HasEnoughCoins(characterId, upgradeId))
         {
-            Debug.LogWarning("Yükseltme yapýlamadý: Koþullar uygun deðil!");
+            Debug.LogWarning(
+                "Yükseltme yapýlamadý: Koþullar uygun deðil!"
+            );
+
             return false;
         }
 
-        // Karakterin kayýt verisini alýr.
         CharacterSaveData characterData =
             GetCharacterSaveData(characterId);
 
@@ -283,63 +206,49 @@ public class UpgradeManager : MonoBehaviour
             return false;
         }
 
-        // Yükseltme maliyetini hesaplar.
+        PlayerSaveData saveData = GameDataManager.Instance.SaveData;
+
         int cost = GetUpgradeCost(characterId, upgradeId);
+        int previousCoins = saveData.coins;
 
-        // Mevcut Coin bakiyesini ve seviyeyi yedekler.
-        int previousCoins = GameDataManager.Instance.SaveData.coins;
-        int previousLevel = GetUpgradeLevel(characterId, upgradeId);
-
-        // Yükseltme kayýt listesi yoksa oluþturur.
         if (characterData.upgrades == null)
         {
             characterData.upgrades = new List<UpgradeSaveData>();
         }
 
-        // Mevcut yükseltme kaydýný arar.
-        UpgradeSaveData upgradeSave = null;
+        UpgradeSaveData upgradeSave =
+            GetUpgradeSaveData(characterData, upgradeId);
 
-        foreach (UpgradeSaveData upgrade in characterData.upgrades)
-        {
-            if (upgrade != null &&
-                upgrade.upgradeId == upgradeId)
-            {
-                upgradeSave = upgrade;
-                break;
-            }
-        }
+        bool newUpgradeCreated = upgradeSave == null;
 
-        // Yeni yükseltme kaydý oluþturulup oluþturulmadýðýný takip eder.
-        bool newUpgradeCreated = false;
-
-        // Kayýt yoksa yeni yükseltme kaydý oluþturur.
-        if (upgradeSave == null)
+        // Yükseltme kaydý yoksa oluþturur.
+        if (newUpgradeCreated)
         {
             upgradeSave = new UpgradeSaveData(upgradeId, 0);
             characterData.upgrades.Add(upgradeSave);
-            newUpgradeCreated = true;
         }
 
-        // Coin bakiyesini ve yükseltme seviyesini günceller.
-        GameDataManager.Instance.SaveData.coins -= cost;
-        upgradeSave.level++;
+        int previousLevel = upgradeSave.level;
 
-        // Deðiþiklikleri kaydeder.
+        // Coin harcar ve yükseltme seviyesini artýrýr.
+        saveData.coins -= cost;
+        upgradeSave.level = Mathf.Max(0, previousLevel) + 1;
+
+        // Kayýt baþarýsýz olursa iþlemi geri alýr.
         if (!GameDataManager.Instance.SaveGame())
         {
-            // Kayýt baþarýsýzsa Coin bakiyesini geri yükler.
-            GameDataManager.Instance.SaveData.coins = previousCoins;
-
-            // Yükseltme seviyesini eski hâline getirir.
+            saveData.coins = previousCoins;
             upgradeSave.level = previousLevel;
 
-            // Yeni oluþturulan yükseltme kaydýný kaldýrýr.
             if (newUpgradeCreated)
             {
                 characterData.upgrades.Remove(upgradeSave);
             }
 
-            Debug.LogError("Yükseltme kaydedilemedi. Ýþlem geri alýndý!");
+            Debug.LogError(
+                "Yükseltme kaydedilemedi. Ýþlem geri alýndý!"
+            );
+
             return false;
         }
 

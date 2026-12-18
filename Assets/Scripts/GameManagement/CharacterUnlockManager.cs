@@ -1,54 +1,50 @@
-
 using System.Collections.Generic;
 using UnityEngine;
 
-// Karakterlerin kilit açma iþlemlerini yönetir.
+// Karakterlerin kilit durumlarýný ve satýn alma iþlemlerini yönetir.
+[DefaultExecutionOrder(-100)]
 public class CharacterUnlockManager : MonoBehaviour
 {
-    // Oyundaki karakter tanýmlarýný Inspector üzerinden alýr.
     [Header("Karakter Tanýmlarý")]
     [SerializeField] private CharacterData[] characters;
 
-    // Karakter tanýmlarýnýn dýþarýdan okunmasýný saðlar.
+    // Diðer sistemlerin karakter tanýmlarýna eriþmesini saðlar.
     public CharacterData[] Characters => characters;
 
-    // Baþlangýçta açýk karakterleri kayýt sistemine ekler.
     private void Start()
     {
         InitializeUnlockedCharacters();
     }
 
-    // Baþlangýçta açýk karakterleri kayýt listesine ekler.
+    // Baþlangýçta açýk olmasý gereken karakterleri hazýrlar.
     private void InitializeUnlockedCharacters()
     {
-        if (GameDataManager.Instance == null ||
-            GameDataManager.Instance.SaveData == null)
+        GameDataManager manager = GameDataManager.Instance;
+
+        if (manager == null || manager.SaveData == null)
         {
-            Debug.LogError("Karakter sistemi: GameDataManager bulunamadý!");
+            Debug.LogError("Karakter sistemi: Kayýt verisi bulunamadý!");
             return;
         }
 
-        // Kilidi açýlmýþ karakter listesi null ise yeniden oluþturur.
-        if (GameDataManager.Instance.SaveData.unlockedCharacterIds == null)
+        if (characters == null)
         {
-            GameDataManager.Instance.SaveData.unlockedCharacterIds =
-                new List<string>();
+            Debug.LogWarning("Karakter tanýmlarý atanmamýþ!");
+            return;
         }
 
-        // Güvenli karakter listesini alýr.
-        List<string> unlockedIds =
-            GameDataManager.Instance.SaveData.unlockedCharacterIds;
+        PlayerSaveData saveData = manager.SaveData;
+
+        if (saveData.unlockedCharacterIds == null)
+        {
+            saveData.unlockedCharacterIds = new List<string>();
+        }
+
+        List<string> unlockedIds = saveData.unlockedCharacterIds;
 
         bool changed = false;
 
-        // Karakter dizisi tanýmlanmamýþsa iþlemi güvenle sonlandýrýr.
-        if (characters == null)
-        {
-            Debug.LogWarning("Karakter tanýmlarý henüz atanmamýþ!");
-            return;
-        }
-
-        // Baþlangýçta açýk karakterleri kayýt listesine ekler.
+        // Varsayýlan karakterlerin kilitlerini açar.
         foreach (CharacterData character in characters)
         {
             if (character == null ||
@@ -65,139 +61,136 @@ public class CharacterUnlockManager : MonoBehaviour
             }
         }
 
-        // Henüz karakter seçilmemiþse ilk açýk karakteri varsayýlan seçer.
-        if (string.IsNullOrWhiteSpace(
-            GameDataManager.Instance.SaveData.selectedCharacterId))
+        // Henüz karakter seçilmemiþse ilk açýk karakteri seçer.
+        if (string.IsNullOrWhiteSpace(saveData.selectedCharacterId))
         {
             foreach (CharacterData character in characters)
             {
-                if (character == null ||
-                    string.IsNullOrWhiteSpace(character.characterId))
+                if (character != null &&
+                    IsCharacterUnlocked(character.characterId))
                 {
-                    continue;
-                }
-
-                if (unlockedIds.Contains(character.characterId))
-                {
-                    GameDataManager.Instance.SaveData.selectedCharacterId =
-                        character.characterId;
-
+                    saveData.selectedCharacterId = character.characterId;
                     changed = true;
                     break;
                 }
             }
         }
 
-        // Deðiþiklik varsa kayýt sistemine aktarýr.
-        if (changed)
+        // Yalnýzca deðiþiklik yapýldýysa kayýt oluþturur.
+        if (changed && !manager.SaveGame())
         {
-            GameDataManager.Instance.SaveGame();
+            Debug.LogError("Baþlangýç karakter verileri kaydedilemedi!");
         }
 
         Debug.Log("Karakter kilitleri kontrol edildi.");
     }
 
-    // Bir karakterin kilidinin açýk olup olmadýðýný kontrol eder.
+    // Kimliðine göre karakter tanýmýný bulur.
+    public CharacterData FindCharacter(string characterId)
+    {
+        if (characters == null ||
+            string.IsNullOrWhiteSpace(characterId))
+        {
+            return null;
+        }
+
+        foreach (CharacterData character in characters)
+        {
+            if (character != null &&
+                character.characterId == characterId)
+            {
+                return character;
+            }
+        }
+
+        return null;
+    }
+
+    // Karakterin kayýtlý karakter listesinde bulunmasýný kontrol eder.
+    public bool IsCharacterRegistered(CharacterData character)
+    {
+        return character != null &&
+               FindCharacter(character.characterId) == character;
+    }
+
+    // Karakterin kilidinin açýk olup olmadýðýný kontrol eder.
     public bool IsCharacterUnlocked(string characterId)
     {
-        if (GameDataManager.Instance == null ||
-            GameDataManager.Instance.SaveData == null ||
+        GameDataManager manager = GameDataManager.Instance;
+
+        if (manager == null ||
+            manager.SaveData == null ||
             string.IsNullOrWhiteSpace(characterId))
         {
             return false;
         }
 
-        // Kilidi açýlmýþ karakter listesinin kullanýlabilir olduðunu kontrol eder.
-        if (GameDataManager.Instance.SaveData.unlockedCharacterIds == null)
-        {
-            return false;
-        }
+        List<string> unlockedIds =
+            manager.SaveData.unlockedCharacterIds;
 
-        // Karakter kimliðinin açýk karakterler listesinde olup olmadýðýný kontrol eder.
-        return GameDataManager.Instance.SaveData
-            .unlockedCharacterIds.Contains(characterId);
+        return unlockedIds != null &&
+               unlockedIds.Contains(characterId);
     }
 
-    // Bir karakterin tanýmlý karakter listesinde bulunup bulunmadýðýný kontrol eder.
-    private bool IsCharacterRegistered(CharacterData character)
-    {
-        if (character == null || characters == null)
-        {
-            return false;
-        }
-
-        // Tanýmlý karakterler arasýnda eþleþme arar.
-        foreach (CharacterData availableCharacter in characters)
-        {
-            if (availableCharacter == character)
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    // Coin karþýlýðýnda karakter kilidini açar.
+    // Coin karþýlýðýnda karakterin kilidini açar.
     public bool TryUnlockCharacter(CharacterData character)
     {
-        if (character == null ||
-            string.IsNullOrWhiteSpace(character.characterId))
-        {
-            Debug.LogWarning("Geçersiz karakter tanýmý!");
-            return false;
-        }
-
-        if (GameDataManager.Instance == null ||
-            GameDataManager.Instance.SaveData == null)
-        {
-            Debug.LogError("GameDataManager bulunamadý!");
-            return false;
-        }
-
-        // Karakterin sistemde tanýmlý olduðunu doðrular.
         if (!IsCharacterRegistered(character))
         {
-            Debug.LogWarning("Bu karakter, karakter listesinde bulunmuyor!");
+            Debug.LogWarning("Geçersiz veya kayýtlý olmayan karakter!");
             return false;
         }
 
-        // Kilidi açýlmýþ karakter listesi null ise yeniden oluþturur.
-        if (GameDataManager.Instance.SaveData.unlockedCharacterIds == null)
+        GameDataManager manager = GameDataManager.Instance;
+
+        if (manager == null || manager.SaveData == null)
         {
-            GameDataManager.Instance.SaveData.unlockedCharacterIds =
-                new List<string>();
+            Debug.LogError("Kayýt verisi bulunamadý!");
+            return false;
         }
 
-        // Karakter zaten açýksa tekrar satýn alýnmasýný engeller.
         if (IsCharacterUnlocked(character.characterId))
         {
             Debug.Log("Bu karakter zaten açýk!");
             return false;
         }
 
-        // Karakterin kilit açma ücretini belirler.
+        PlayerSaveData saveData = manager.SaveData;
+
         int cost = Mathf.Max(0, character.unlockCost);
 
-        // Ücret sýfýrdan büyükse Coin harcar.
-        if (cost > 0 &&
-            !GameDataManager.Instance.SpendCoins(cost))
+        // Oyuncunun yeterli Coin miktarýna sahip olmasýný kontrol eder.
+        if (saveData.coins < cost)
         {
             Debug.Log("Yetersiz Coin!");
             return false;
         }
 
-        // Karakterin kimliðini açýk karakterler listesine ekler.
-        GameDataManager.Instance.SaveData.unlockedCharacterIds
-            .Add(character.characterId);
+        if (saveData.unlockedCharacterIds == null)
+        {
+            saveData.unlockedCharacterIds = new List<string>();
+        }
 
-        // Yeni karakter kilidini kalýcý olarak kaydeder.
-        GameDataManager.Instance.SaveGame();
+        // Ýþlem öncesindeki Coin miktarýný saklar.
+        int previousCoins = saveData.coins;
+
+        // Coin harcama ve karakter açma iþlemlerini birlikte yapar.
+        saveData.coins -= cost;
+        saveData.unlockedCharacterIds.Add(character.characterId);
+
+        // Her iki deðiþikliði tek seferde kaydeder.
+        if (!manager.SaveGame())
+        {
+            // Kayýt baþarýsýz olursa satýn alma iþlemini geri alýr.
+            saveData.coins = previousCoins;
+            saveData.unlockedCharacterIds.Remove(character.characterId);
+
+            Debug.LogError("Karakter satýn alma iþlemi geri alýndý!");
+            return false;
+        }
 
         Debug.Log(character.characterName + " karakterinin kilidi açýldý!");
 
         return true;
     }
-
-    
 }
