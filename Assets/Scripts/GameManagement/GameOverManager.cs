@@ -9,6 +9,10 @@ public class GameOverManager : MonoBehaviour
     [Header("Game Over Arayüzü")]
     [SerializeField] private GameObject gameOverPanel;
 
+    [Header("Pause Arayüzü")]
+    [SerializeField] private GameObject pauseButton;
+    [SerializeField] private GameObject pausePanel;
+
     // Oyun sonu iþleminin tekrar çalýþmasýný engeller.
     public bool IsGameOver { get; private set; }
 
@@ -47,6 +51,10 @@ public class GameOverManager : MonoBehaviour
             LeaderboardManager.Instance.ShowLeaderboard();
         }
 
+        // Duraklatma arayüzünü tamamen gizler.
+        pauseButton.SetActive(false);
+        pausePanel.SetActive(false);
+
         // Oyun sonu penceresini açar.
         gameOverPanel.SetActive(true);
 
@@ -82,8 +90,6 @@ public class GameOverManager : MonoBehaviour
             return;
         }
 
-        // Yeni turun geçici verilerini hazýrlar.
-        GameDataManager.Instance.StartNewRun();
 
         Time.timeScale = 1f;
 
