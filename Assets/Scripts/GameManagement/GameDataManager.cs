@@ -69,36 +69,49 @@ public class GameDataManager : MonoBehaviour
         Debug.Log("Tur Coin miktarý: " + RunCoins);
     }
 
-    // Tur Coin'lerini kalýcý bakiyeye aktarýr.
-    public void BankRunCoins()
+    // Tur Coin'lerini kalýcý bakiyeye aktarýr ve sonucu bildirir.
+    public bool BankRunCoins()
     {
+        // Daha önce aktarýldýysa tekrar Coin eklemez.
         if (runCoinsBanked)
         {
-            return;
+            return true;
         }
 
+        // Kayýt verisinin mevcut olduðunu kontrol eder.
         if (SaveData == null)
         {
             Debug.LogError("Coin aktarýmý için kayýt verisi bulunamadý!");
-            return;
+            return false;
         }
 
         int earnedCoins = RunCoins;
 
-        // Kayýt baþarýsýz olursa tur Coin'lerini korur.
-        if (earnedCoins > 0 && !ChangeCoins(earnedCoins))
+        // Kazanýlan Coin'leri kalýcý bakiyeye aktarýr.
+        if (earnedCoins > 0)
         {
-            Debug.LogError("Tur Coin'leri aktarýlamadý!");
-            return;
+            if (!ChangeCoins(earnedCoins))
+            {
+                Debug.LogError("Tur Coin'leri aktarýlamadý!");
+                return false;
+            }
+        }
+        else if (!SaveGame())
+        {
+            // Coin kazanýlmasa bile kayýt iþlemini doðrular.
+            return false;
         }
 
-        // Baþarýlý aktarým sonrasýnda tur bakiyesini sýfýrlar.
+        // Baþarýlý aktarýmýn tekrar yapýlmasýný engeller.
         runCoinsBanked = true;
+
         RunCoins = 0;
 
         OnRunCoinsChanged?.Invoke(RunCoins);
 
         Debug.Log("Kalýcý bakiyeye aktarýlan Coin: " + earnedCoins);
+
+        return true;
     }
 
     // Oyuncunun kayýt verilerini yükler.
