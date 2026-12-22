@@ -13,6 +13,10 @@ public class PlayerSaveData
     // Oyuncunun seçili karakterinin benzersiz kimliði.
     public string selectedCharacterId = "";
 
+    // Bütün karakterlerde ortak olan Augment yükseltme seviyesi.
+    // 0 deðeri Augment sisteminin kilitli olduðunu belirtir.
+    public int augmentLevel = 0;
+
     // Bütün karakterlerin ayrý yükseltme kayýtlarý.
     public List<CharacterSaveData> characters =
         new List<CharacterSaveData>();
