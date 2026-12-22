@@ -5116,6 +5116,11 @@ MonoBehaviour:
   moveSpeedUpgradeText: {fileID: 202498527}
   healthUpgradeButton: {fileID: 149170384}
   moveSpeedUpgradeButton: {fileID: 516309117}
+  healthUpgradeButtonText: {fileID: 236237313}
+  moveSpeedUpgradeButtonText: {fileID: 1681656248}
+  augmentUpgradeText: {fileID: 1830439796}
+  augmentUpgradeButton: {fileID: 209325065}
+  augmentUpgradeButtonText: {fileID: 611244108}
   permanentCoinText: {fileID: 263742751}
 --- !u!1 &1774588726
 GameObject:

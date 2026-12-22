@@ -19,6 +19,15 @@ public class MainMenuController : MonoBehaviour
     [SerializeField] private Button healthUpgradeButton;
     [SerializeField] private Button moveSpeedUpgradeButton;
 
+    // Karakter yükseltme butonlarýnýn yazýlarýný yönetir.
+    [SerializeField] private TMP_Text healthUpgradeButtonText;
+    [SerializeField] private TMP_Text moveSpeedUpgradeButtonText;
+
+    [Header("Augment Yükseltme Sistemi")]
+    [SerializeField] private TMP_Text augmentUpgradeText;
+    [SerializeField] private Button augmentUpgradeButton;
+    [SerializeField] private TMP_Text augmentUpgradeButtonText;
+
     [Header("Kalýcý Coin Göstergesi")]
     [SerializeField] private TMP_Text permanentCoinText;
 
@@ -61,6 +70,17 @@ public class MainMenuController : MonoBehaviour
         }
     }
 
+    // Ortak Augment yükseltmesini satýn alýr.
+    public void UpgradeAugment()
+    {
+        // Satýn alma ve kayýt iþlemi baþarýlýysa arayüzü günceller.
+        if (upgradeManager.TryUpgradeAugment())
+        {
+            UpdateUpgradesUI();
+            UpdatePermanentCoinUI();
+        }
+    }
+
     // Bütün yükseltme alanlarýný günceller.
     private void UpdateUpgradesUI()
     {
@@ -68,37 +88,93 @@ public class MainMenuController : MonoBehaviour
             "health",
             "HEALTH",
             healthUpgradeText,
-            healthUpgradeButton
+            healthUpgradeButton,
+            healthUpgradeButtonText
         );
 
         UpdateUpgradeUI(
             "moveSpeed",
             "MOVE SPEED",
             moveSpeedUpgradeText,
-            moveSpeedUpgradeButton
+            moveSpeedUpgradeButton,
+            moveSpeedUpgradeButtonText
         );
+
+        UpdateAugmentUI();
     }
 
-    // Belirtilen yükseltmenin metnini ve buton durumunu günceller.
+    // Belirtilen yükseltmenin bilgilerini ve buton durumunu günceller.
     private void UpdateUpgradeUI(
         string upgradeId,
         string title,
         TMP_Text upgradeText,
-        Button upgradeButton)
+        Button upgradeButton,
+        TMP_Text upgradeButtonText)
     {
-        string characterId = SelectedCharacterId;
+        // Seçili karakterin bilgilerini alýr.
+        CharacterData character = characterSelectionManager.SelectedCharacter;
 
+        if (character == null)
+            return;
+
+        string characterId = character.characterId;
+
+        // Mevcut seviye, maksimum seviye ve maliyeti alýr.
         int level = upgradeManager.GetUpgradeLevel(characterId, upgradeId);
+        int maxLevel = character.maxUpgradeLevel;
         int cost = upgradeManager.GetUpgradeCost(characterId, upgradeId);
 
-        // Yükseltmenin seviyesini ve maliyetini gösterir.
+        // Yükseltmenin adýný ve seviyesini gösterir.
         upgradeText.text =
-            title + "\nLevel: " + level +
-            "\nCost: " + cost;
+            title + "\nLevel: " + level + " / " + maxLevel;
 
-        // Yükseltme koþullarý uygunsa butonu etkinleþtirir.
+        // Maksimum seviyeye ulaþýldýðýnda butonu devre dýþý býrakýr.
+        if (level >= maxLevel)
+        {
+            upgradeButtonText.text = "MAX LEVEL";
+            upgradeButton.interactable = false;
+            return;
+        }
+
+        // Yükseltme maliyetini buton üzerinde gösterir.
+        upgradeButtonText.text = "UPGRADE (" + cost + ")";
+
+        // Yeterli Coin varsa butonu etkinleþtirir.
         upgradeButton.interactable =
             upgradeManager.HasEnoughCoins(characterId, upgradeId);
+    }
+
+    // Ortak Augment yükseltmesinin arayüzünü günceller.
+    private void UpdateAugmentUI()
+    {
+        // Augment seviyesini ve mevcut haklarý alýr.
+        int level = upgradeManager.GetAugmentLevel();
+        int options = upgradeManager.GetAugmentOptionCount();
+        int rolls = upgradeManager.GetAugmentRollCount();
+        int cost = upgradeManager.GetAugmentUpgradeCost();
+
+        // Augment bilgilerini üç satýr halinde gösterir.
+        augmentUpgradeText.text =
+            "AUGMENT" +
+            "\nLevel: " + level + " / 6" +
+            "\nOptions: " + options + " Rolls: " + rolls;
+
+        // Maksimum seviyede butonu devre dýþý býrakýr.
+        if (cost == -1)
+        {
+            augmentUpgradeButtonText.text = "MAX LEVEL";
+            augmentUpgradeButton.interactable = false;
+            return;
+        }
+
+        // Seviyeye göre kilit açma veya yükseltme yazýsýný gösterir.
+        augmentUpgradeButtonText.text =
+            (level == 0 ? "UNLOCK" : "UPGRADE") +
+            " (" + cost + ")";
+
+        // Satýn alma koþullarý uygunsa butonu etkinleþtirir.
+        augmentUpgradeButton.interactable =
+            upgradeManager.CanUpgradeAugment();
     }
 
     // Yükseltme ekranýný açar.
