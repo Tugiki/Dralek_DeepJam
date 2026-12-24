@@ -7,8 +7,6 @@ public class UpgradeManager : MonoBehaviour
     [Header("Yükseltme Tanýmlarý")]
     [SerializeField] private UpgradeData[] upgrades;
 
-    // Ortak Augment yükseltmesinin maksimum seviyesi.
-    private const int MaxAugmentLevel = 6;
 
     public UpgradeData[] Upgrades => upgrades;
 
@@ -265,48 +263,28 @@ public class UpgradeManager : MonoBehaviour
     {
         if (GameDataManager.Instance == null ||
             GameDataManager.Instance.SaveData == null)
-        {
             return 0;
-        }
 
-        return Mathf.Clamp(
-            GameDataManager.Instance.SaveData.augmentLevel,
-            0,
-            MaxAugmentLevel
-        );
+        return AugmentRules.ClampLevel(
+            GameDataManager.Instance.SaveData.augmentLevel);
     }
 
-    // Oyuncuya sunulacak Augment seçeneði sayýsýný hesaplar.
+    // Oyuncuya sunulacak Augment seçeneði sayýsýný döndürür.
     public int GetAugmentOptionCount()
     {
-        int level = GetAugmentLevel();
-
-        if (level == 0)
-        {
-            return 0;
-        }
-
-        return Mathf.Min(level, 3) + 1;
+        return AugmentRules.GetOptionCount(GetAugmentLevel());
     }
 
-    // Yeni oyun turundaki baþlangýç Roll hakkýný hesaplar.
+    // Yeni oyun turundaki baþlangýç Roll hakkýný döndürür.
     public int GetAugmentRollCount()
     {
-        return Mathf.Max(0, GetAugmentLevel() - 3);
+        return AugmentRules.GetRollCount(GetAugmentLevel());
     }
 
-    // Bir sonraki Augment yükseltmesinin maliyetini hesaplar.
+    // Bir sonraki Augment yükseltmesinin maliyetini döndürür.
     public int GetAugmentUpgradeCost()
     {
-        int level = GetAugmentLevel();
-
-        // Maksimum seviyede yeni yükseltme yapýlamaz.
-        if (level >= MaxAugmentLevel)
-        {
-            return -1;
-        }
-
-        return (level + 1) * 100;
+        return AugmentRules.GetUpgradeCost(GetAugmentLevel());
     }
 
     // Augment yükseltmesi için yeterli Coin olup olmadýðýný kontrol eder.

@@ -153,10 +153,10 @@ public class MainMenuController : MonoBehaviour
         int rolls = upgradeManager.GetAugmentRollCount();
         int cost = upgradeManager.GetAugmentUpgradeCost();
 
-        // Augment bilgilerini üç satýr halinde gösterir.
+        // Augment bilgilerini ortak seviye kurallarýna göre gösterir.
         augmentUpgradeText.text =
             "AUGMENT" +
-            "\nLevel: " + level + " / 6" +
+            "\nLevel: " + level + " / " + AugmentRules.MaxLevel +
             "\nOptions: " + options + " Rolls: " + rolls;
 
         // Maksimum seviyede butonu devre dýþý býrakýr.
