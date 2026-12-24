@@ -40,6 +40,17 @@ public class PlayerController : MonoBehaviour
         }
     }
 
+    // Mevcut hareket hýzýný belirtilen katsayýyla deðiþtirir.
+    public void MultiplyMoveSpeed(float multiplier)
+    {
+        if (multiplier <= 0f)
+            return;
+
+        moveSpeed *= multiplier;
+
+        Debug.Log("Yeni hareket hýzý: " + moveSpeed);
+    }
+
     private void Update()
     {
         // Oyun durdurulduðunda oyuncu girdilerini engeller.

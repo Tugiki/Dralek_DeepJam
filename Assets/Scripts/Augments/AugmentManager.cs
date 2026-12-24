@@ -7,6 +7,9 @@ public class AugmentManager : MonoBehaviour
     [Header("Augment Havuzu")]
     [SerializeField] private AugmentData[] availableAugments;
 
+    [Header("Augment Etkileri")]
+    [SerializeField] private AugmentEffects augmentEffects;
+
     // Tur boyunca seçilen Augment'ler.
     private readonly List<AugmentData> selectedAugments =
         new List<AugmentData>();
@@ -76,11 +79,24 @@ public class AugmentManager : MonoBehaviour
     // Geçerli bir Augment seçimini tur boyunca saklar.
     public bool TrySelectAugment(AugmentData augment)
     {
+        // Geçersiz veya tekrar eden seçimleri engeller.
         if (augment == null ||
             !currentOptions.Contains(augment) ||
             HasAugment(augment.augmentId))
             return false;
 
+        // Etki yöneticisinin mevcut olduðunu kontrol eder.
+        if (augmentEffects == null)
+        {
+            Debug.LogError("AugmentEffects atanmamýþ!");
+            return false;
+        }
+
+        // Etki uygulanamazsa seçimi tamamlamaz.
+        if (!augmentEffects.ApplyAugment(augment))
+            return false;
+
+        // Baþarýlý seçimi kaydeder ve seçenekleri temizler.
         selectedAugments.Add(augment);
         currentOptions.Clear();
 
@@ -120,5 +136,4 @@ public class AugmentManager : MonoBehaviour
 
         return false;
     }
-
 }

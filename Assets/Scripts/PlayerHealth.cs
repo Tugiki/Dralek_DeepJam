@@ -45,6 +45,29 @@ public class PlayerHealth : MonoBehaviour
         Debug.Log("Oyuncunun caný: " + currentHealth);
     }
 
+    // Maksimum caný belirtilen katsayýyla deðiþtirir.
+    public void MultiplyMaxHealth(float multiplier)
+    {
+        if (isDead || multiplier <= 0f)
+            return;
+
+        // Sonucu aþaðý yuvarlar ve en az 1 can býrakýr.
+        maxHealth = Mathf.Max(
+            1,
+            Mathf.FloorToInt(maxHealth * multiplier)
+        );
+
+        // Mevcut caný yeni maksimum canla sýnýrlandýrýr.
+        currentHealth = Mathf.Min(currentHealth, maxHealth);
+
+        // Can göstergesini anýnda günceller.
+        UpdateHealthUI();
+
+        Debug.Log(
+            "Yeni can: " + currentHealth + " / " + maxHealth
+        );
+    }
+
     // Oyuncuya gelen hasarý uygular.
     public void TakeDamage(int damage)
     {

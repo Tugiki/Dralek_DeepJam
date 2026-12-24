@@ -1367,6 +1367,8 @@ GameObject:
   m_Component:
   - component: {fileID: 841336124}
   - component: {fileID: 841336123}
+  - component: {fileID: 841336125}
+  - component: {fileID: 841336126}
   m_Layer: 0
   m_Name: AugmentManager
   m_TagString: Untagged
@@ -1389,6 +1391,7 @@ MonoBehaviour:
   availableAugments:
   - {fileID: 11400000, guid: 6d96841f4558d7044b4b19fbdae9fa96, type: 2}
   - {fileID: 11400000, guid: 09cc74016024f14469a5348fd2b74bea, type: 2}
+  augmentEffects: {fileID: 841336126}
 --- !u!4 &841336124
 Transform:
   m_ObjectHideFlags: 0
@@ -1404,6 +1407,39 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &841336125
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 841336122}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4275b0a701b22cf43befd87355769080, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AugmentUI
+  augmentManager: {fileID: 841336123}
+  augmentPanel: {fileID: 1817923995}
+  augmentContainer: {fileID: 1628871229}
+  augmentCardPrefab: {fileID: 2140132699018485606, guid: 2d51933066bdb2b4db05bf5173b1bab9, type: 3}
+  rollButton: {fileID: 1547848715}
+  rollButtonText: {fileID: 1374551609}
+  pauseButton: {fileID: 1458063945}
+--- !u!114 &841336126
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 841336122}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9c5c9e7510771b349a6634716b8e270c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AugmentEffects
+  playerController: {fileID: 921683209448250037}
+  playerHealth: {fileID: 921683209448250036}
 --- !u!1 &858609543
 GameObject:
   m_ObjectHideFlags: 0
@@ -4093,6 +4129,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLoop
   survivalDuration: 60
   enemySpawner: {fileID: 155070845}
+  augmentUI: {fileID: 841336125}
 --- !u!1 &1800650879
 GameObject:
   m_ObjectHideFlags: 0
@@ -4940,6 +4977,28 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 284319954072b084d9746d1dc802add0, type: 3}
+--- !u!114 &921683209448250036 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 151595273573008965, guid: 284319954072b084d9746d1dc802add0, type: 3}
+  m_PrefabInstance: {fileID: 921683209448250035}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a1a90646e40de74d9d7c3bfe0836721, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
+--- !u!114 &921683209448250037 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7050148104235152918, guid: 284319954072b084d9746d1dc802add0, type: 3}
+  m_PrefabInstance: {fileID: 921683209448250035}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c809c59ed666b1940a46cd03f257fbb8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerController
 --- !u!1001 &1015314924179864161
 PrefabInstance:
   m_ObjectHideFlags: 0
