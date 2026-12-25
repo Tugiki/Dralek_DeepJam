@@ -7,13 +7,16 @@ public class AugmentEffects : MonoBehaviour
     [SerializeField] private PlayerController playerController;
     [SerializeField] private PlayerHealth playerHealth;
 
+    [Header("Arrow Burst Ayarlarý")]
+    [SerializeField] private PlayerArrowMovement playerArrowPrefab;
+
     // Arrow Burst aktivasyon durumunu tutar.
     private bool arrowBurstActive;
 
-    // Arrow Burst için öldürülen düþman sayýsýný tutar.
+    // Öldürülen düþman sayýsýný tutar.
     private int arrowBurstKillCount;
 
-    // Arrow Burst tetiklenmesi için gereken düþman sayýsý.
+    // Tetiklenme için gereken düþman sayýsý.
     private const int ArrowBurstRequiredKills = 10;
 
     // Düþman ölümü eventine abone olur.
@@ -22,7 +25,7 @@ public class AugmentEffects : MonoBehaviour
         EnemyHealth.OnEnemyKilled += HandleEnemyKilled;
     }
 
-    // Nesne devre dýþý kaldýðýnda aboneliði kaldýrýr.
+    // Event aboneliðini kaldýrýr.
     private void OnDisable()
     {
         EnemyHealth.OnEnemyKilled -= HandleEnemyKilled;
@@ -53,17 +56,13 @@ public class AugmentEffects : MonoBehaviour
     // Glass Runner etkisini uygular.
     private bool ApplyGlassRunner()
     {
-        // Eksik referans varsa hiçbir etki uygulamaz.
         if (playerController == null || playerHealth == null)
         {
             Debug.LogError("Oyuncu referanslarý atanmamýþ!");
             return false;
         }
 
-        // Hareket hýzýný üç katýna çýkarýr.
         playerController.MultiplyMoveSpeed(3f);
-
-        // Maksimum caný yarýya indirir.
         playerHealth.MultiplyMaxHealth(0.5f);
 
         Debug.Log("Glass Runner etkisi uygulandý!");
@@ -77,9 +76,14 @@ public class AugmentEffects : MonoBehaviour
         if (arrowBurstActive)
             return false;
 
-        arrowBurstActive = true;
+        if (playerArrowPrefab == null ||
+            playerController == null)
+        {
+            Debug.LogError("Arrow Burst referanslarý eksik!");
+            return false;
+        }
 
-        // Sayaç Augment seçildiðinde sýfýrdan baþlar.
+        arrowBurstActive = true;
         arrowBurstKillCount = 0;
 
         Debug.Log("Arrow Burst etkinleþtirildi!");
@@ -90,11 +94,9 @@ public class AugmentEffects : MonoBehaviour
     // Bir düþman öldüðünde çalýþýr.
     private void HandleEnemyKilled()
     {
-        // Augment aktif deðilse düþmanlarý saymaz.
         if (!arrowBurstActive)
             return;
 
-        // Oyun sona ermiþse sayacý ilerletmez.
         if (GameOverManager.Instance != null &&
             GameOverManager.Instance.IsGameOver)
             return;
@@ -107,8 +109,6 @@ public class AugmentEffects : MonoBehaviour
             ArrowBurstRequiredKills
         );
 
-        // Gerekli öldürme sayýsýna ulaþýldýðýnda
-        // sayacý sýfýrlar ve Augment'i tetikler.
         if (arrowBurstKillCount >= ArrowBurstRequiredKills)
         {
             arrowBurstKillCount = 0;
@@ -117,10 +117,34 @@ public class AugmentEffects : MonoBehaviour
         }
     }
 
-    // Arrow Burst tetiklenmesini yönetir.
+    // Augment'in görsel oyun nesnelerini oluþturur.
     private void TriggerArrowBurst()
     {
-        // Þimdilik yalnýzca sayaç sistemini test eder.
+        if (playerController == null ||
+            playerArrowPrefab == null)
+            return;
+
+        Vector3 spawnPosition =
+            playerController.transform.position;
+
+        // Saða ilerleyen görsel nesneyi oluþturur.
+        PlayerArrowMovement rightArrow = Instantiate(
+            playerArrowPrefab,
+            spawnPosition,
+            Quaternion.identity
+        );
+
+        rightArrow.SetDirection(1f);
+
+        // Sola ilerleyen görsel nesneyi oluþturur.
+        PlayerArrowMovement leftArrow = Instantiate(
+            playerArrowPrefab,
+            spawnPosition,
+            Quaternion.identity
+        );
+
+        leftArrow.SetDirection(-1f);
+
         Debug.Log("Arrow Burst tetiklendi!");
     }
 }

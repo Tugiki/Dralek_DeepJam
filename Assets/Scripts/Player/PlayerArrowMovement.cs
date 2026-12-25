@@ -1,6 +1,7 @@
 using UnityEngine;
+using System.Collections.Generic;
 
-// Augment'e ait geçici oyun nesnesinin hareketini yönetir.
+// Augment nesnesinin hareketini ve oyun içi etkileþimlerini yönetir.
 [RequireComponent(typeof(Rigidbody2D))]
 public class PlayerArrowMovement : MonoBehaviour
 {
@@ -11,12 +12,15 @@ public class PlayerArrowMovement : MonoBehaviour
     private Rigidbody2D rb;
     private float direction = 1f;
 
+    // Daha önce iþlenen oyun nesnelerini saklar.
+    private readonly HashSet<Component> processedTargets =
+        new HashSet<Component>();
+
     private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
     }
 
-    // Oyun nesnesinin yatay hareket yönünü belirler.
     public void SetDirection(float newDirection)
     {
         direction = Mathf.Sign(newDirection);
@@ -24,24 +28,51 @@ public class PlayerArrowMovement : MonoBehaviour
 
     private void FixedUpdate()
     {
-        // Game Over durumunda hareketi durdurur.
         if (GameOverManager.Instance != null &&
             GameOverManager.Instance.IsGameOver)
-        {
             return;
-        }
 
-        // Fizik sistemi üzerinden yatay hareket saðlar.
         Vector2 nextPosition = rb.position +
             Vector2.right * direction * speed *
             Time.fixedDeltaTime;
 
         rb.MovePosition(nextPosition);
 
-        // Ekran sýnýrýný geçen nesneyi temizler.
         if (Mathf.Abs(nextPosition.x) >= destroyX)
         {
             Destroy(gameObject);
+        }
+    }
+
+    // Oyun içindeki can bileþenleriyle etkileþime girer.
+    private void OnTriggerEnter2D(Collider2D other)
+    {
+        if (GameOverManager.Instance != null &&
+            GameOverManager.Instance.IsGameOver)
+            return;
+
+        EnemyHealth enemy =
+            other.GetComponentInParent<EnemyHealth>();
+
+        if (enemy != null)
+        {
+            if (processedTargets.Add(enemy))
+            {
+                enemy.TakeDamage(1);
+            }
+
+            return;
+        }
+
+        BossHealth boss =
+            other.GetComponentInParent<BossHealth>();
+
+        if (boss != null && !boss.IsDefeated)
+        {
+            if (processedTargets.Add(boss))
+            {
+                boss.TakeDamage(1);
+            }
         }
     }
 }

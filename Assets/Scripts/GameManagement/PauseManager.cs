@@ -1,56 +1,128 @@
 using UnityEngine;
+using UnityEngine.UI;
+using TMPro;
 
-// Oyunun duraklatýlmasýný ve devam ettirilmesini yönetir.
+// Oyunun duraklatýlmasýný ve Pause arayüzünü yönetir.
 public class PauseManager : MonoBehaviour
 {
     [Header("Pause Arayüzü")]
     [SerializeField] private GameObject pausePanel;
     [SerializeField] private GameObject pauseButton;
 
+    [Header("Augment Arayüzü")]
+    [SerializeField] private AugmentManager augmentManager;
+    [SerializeField] private Transform selectedAugmentContainer;
+    [SerializeField] private GameObject selectedAugmentIconPrefab;
+
     private void Awake()
     {
-        // Oyun baþlangýcýnda duraklatma panelini gizler.
         pausePanel.SetActive(false);
         pauseButton.SetActive(true);
     }
 
-    // Oyunu duraklatýr.
+    // Oyunu duraklatýr ve seçili Augment'leri gösterir.
     public void PauseGame()
     {
-        // Oyun bittiyse duraklatma iþlemini engeller.
         if (GameOverManager.Instance != null &&
             GameOverManager.Instance.IsGameOver)
-        {
             return;
-        }
 
-        // Duraklatma penceresini açar.
         pausePanel.SetActive(true);
-
-        // Duraklatma butonunu gizler.
         pauseButton.SetActive(false);
 
-        // Oyun zamanýný durdurur.
         Time.timeScale = 0f;
+
+        RefreshAugmentIcons();
     }
 
-    // Duraklatýlan oyunu devam ettirir.
+    // Oyunu devam ettirir.
     public void ResumeGame()
     {
-        // Oyun bittiyse devam ettirme iþlemini engeller.
         if (GameOverManager.Instance != null &&
             GameOverManager.Instance.IsGameOver)
+            return;
+
+        pausePanel.SetActive(false);
+        pauseButton.SetActive(true);
+
+        Time.timeScale = 1f;
+    }
+
+    // Önceki ikonlarý temizler.
+    private void ClearAugmentIcons()
+    {
+        foreach (Transform child in selectedAugmentContainer)
         {
+            child.gameObject.SetActive(false);
+            Destroy(child.gameObject);
+        }
+    }
+
+    // Seçili Augment'lerin ikonlarýný yeniden oluþturur.
+    private void RefreshAugmentIcons()
+    {
+        if (augmentManager == null ||
+            selectedAugmentContainer == null ||
+            selectedAugmentIconPrefab == null)
+        {
+            Debug.LogWarning("Pause Augment referanslarý eksik!");
             return;
         }
 
-        // Duraklatma penceresini gizler.
-        pausePanel.SetActive(false);
+        ClearAugmentIcons();
 
-        // Duraklatma butonunu tekrar gösterir.
-        pauseButton.SetActive(true);
+        foreach (AugmentData augment in
+                 augmentManager.SelectedAugments)
+        {
+            if (augment == null)
+                continue;
 
-        // Oyun zamanýný normale döndürür.
-        Time.timeScale = 1f;
+            GameObject iconObject = Instantiate(
+                selectedAugmentIconPrefab,
+                selectedAugmentContainer
+            );
+
+            Image iconImage = iconObject.transform
+                .Find("IconImage").GetComponent<Image>();
+
+            TMP_Text fallbackText = iconObject.transform
+                .Find("FallbackText").GetComponent<TMP_Text>();
+
+            // Gerçek ikon varsa onu gösterir.
+            iconImage.sprite = augment.icon;
+            iconImage.preserveAspect = true;
+            iconImage.enabled = augment.icon != null;
+
+            // Ýkon yoksa Augment'in baþ harflerini gösterir.
+            fallbackText.text = GetAugmentInitials(
+                augment.augmentName
+            );
+
+            fallbackText.gameObject.SetActive(
+                augment.icon == null
+            );
+        }
+    }
+
+    // Augment isminin ilk iki kelimesinin baþ harflerini alýr.
+    private string GetAugmentInitials(string augmentName)
+    {
+        if (string.IsNullOrWhiteSpace(augmentName))
+            return "?";
+
+        string initials = "";
+
+        foreach (string word in augmentName.Split(' '))
+        {
+            if (string.IsNullOrWhiteSpace(word))
+                continue;
+
+            initials += char.ToUpperInvariant(word[0]);
+
+            if (initials.Length >= 2)
+                break;
+        }
+
+        return initials;
     }
 }
