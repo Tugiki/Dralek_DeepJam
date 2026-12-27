@@ -10,22 +10,28 @@ public class PlayerSaveData
     // Oyuncunun ortak Coin miktarý.
     public int coins = 0;
 
-    // Oyuncunun seçili karakterinin benzersiz kimliði.
+    // Seçili karakterin benzersiz kimliði.
     public string selectedCharacterId = "";
 
-    // Bütün karakterlerde ortak olan Augment yükseltme seviyesi.
-    // 0 deðeri Augment sisteminin kilitli olduðunu belirtir.
+    // Seçili silahýn benzersiz kimliði.
+    public string selectedWeaponId = "";
+
+    // Ortak Augment yükseltme seviyesi.
     public int augmentLevel = 0;
 
-    // Bütün karakterlerin ayrý yükseltme kayýtlarý.
+    // Karakterlerin ayrý yükseltme kayýtlarý.
     public List<CharacterSaveData> characters =
         new List<CharacterSaveData>();
 
-    // Bütün karakterlerde ortak olan özel yetenek kayýtlarý.
+    // Ortak özel yetenek kayýtlarý.
     public List<SpecialUpgradeSaveData> specialUpgrades =
         new List<SpecialUpgradeSaveData>();
 
     // Kilidi açýlmýþ karakterlerin kimlikleri.
     public List<string> unlockedCharacterIds =
+        new List<string>();
+
+    // Kilidi açýlmýþ silahlarýn kimlikleri.
+    public List<string> unlockedWeaponIds =
         new List<string>();
 }

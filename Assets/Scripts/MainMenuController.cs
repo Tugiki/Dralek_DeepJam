@@ -10,6 +10,10 @@ public class MainMenuController : MonoBehaviour
     [SerializeField] private GameObject mainMenuPanel;
     [SerializeField] private GameObject modeSelectionPanel;
     [SerializeField] private GameObject upgradesPanel;
+    [SerializeField] private GameObject characterSelectionPanel;
+
+    [Header("Karakter Arayüzü")]
+    [SerializeField] private CharacterSelectionUI characterSelectionUI;
 
     [Header("Yükseltme Sistemi")]
     [SerializeField] private CharacterSelectionManager characterSelectionManager;
@@ -19,7 +23,6 @@ public class MainMenuController : MonoBehaviour
     [SerializeField] private Button healthUpgradeButton;
     [SerializeField] private Button moveSpeedUpgradeButton;
 
-    // Karakter yükseltme butonlarýnýn yazýlarýný yönetir.
     [SerializeField] private TMP_Text healthUpgradeButtonText;
     [SerializeField] private TMP_Text moveSpeedUpgradeButtonText;
 
@@ -37,8 +40,32 @@ public class MainMenuController : MonoBehaviour
 
     private void Start()
     {
+        if (characterSelectionPanel != null)
+        {
+            characterSelectionPanel.SetActive(false);
+        }
+
         UpdatePermanentCoinUI();
     }
+
+    // Karakter yöneticisinin Start iþlemi tamamlandýktan
+    // sonra ana menüdeki karakter görselini yükler.
+    private void LateUpdate()
+    {
+        if (initialCharacterImageLoaded)
+            return;
+
+        if (characterSelectionUI != null &&
+            characterSelectionManager != null &&
+            characterSelectionManager.SelectedCharacter != null)
+        {
+            characterSelectionUI.UpdateSelectedCharacterImage();
+            initialCharacterImageLoaded = true;
+        }
+    }
+
+    // Baþlangýç görselinin yalnýzca bir kez yüklenmesini saðlar.
+    private bool initialCharacterImageLoaded;
 
     // Kalýcý Coin miktarýný arayüzde gösterir.
     private void UpdatePermanentCoinUI()
@@ -73,7 +100,6 @@ public class MainMenuController : MonoBehaviour
     // Ortak Augment yükseltmesini satýn alýr.
     public void UpgradeAugment()
     {
-        // Satýn alma ve kayýt iþlemi baþarýlýysa arayüzü günceller.
         if (upgradeManager.TryUpgradeAugment())
         {
             UpdateUpgradesUI();
@@ -103,7 +129,7 @@ public class MainMenuController : MonoBehaviour
         UpdateAugmentUI();
     }
 
-    // Belirtilen yükseltmenin bilgilerini ve buton durumunu günceller.
+    // Belirtilen yükseltmenin bilgilerini günceller.
     private void UpdateUpgradeUI(
         string upgradeId,
         string title,
@@ -111,24 +137,27 @@ public class MainMenuController : MonoBehaviour
         Button upgradeButton,
         TMP_Text upgradeButtonText)
     {
-        // Seçili karakterin bilgilerini alýr.
-        CharacterData character = characterSelectionManager.SelectedCharacter;
+        CharacterData character =
+            characterSelectionManager.SelectedCharacter;
 
         if (character == null)
             return;
 
         string characterId = character.characterId;
 
-        // Mevcut seviye, maksimum seviye ve maliyeti alýr.
-        int level = upgradeManager.GetUpgradeLevel(characterId, upgradeId);
-        int maxLevel = character.maxUpgradeLevel;
-        int cost = upgradeManager.GetUpgradeCost(characterId, upgradeId);
+        int level = upgradeManager.GetUpgradeLevel(
+            characterId, upgradeId
+        );
 
-        // Yükseltmenin adýný ve seviyesini gösterir.
+        int maxLevel = character.maxUpgradeLevel;
+
+        int cost = upgradeManager.GetUpgradeCost(
+            characterId, upgradeId
+        );
+
         upgradeText.text =
             title + "\nLevel: " + level + " / " + maxLevel;
 
-        // Maksimum seviyeye ulaþýldýðýnda butonu devre dýþý býrakýr.
         if (level >= maxLevel)
         {
             upgradeButtonText.text = "MAX LEVEL";
@@ -136,10 +165,8 @@ public class MainMenuController : MonoBehaviour
             return;
         }
 
-        // Yükseltme maliyetini buton üzerinde gösterir.
         upgradeButtonText.text = "UPGRADE (" + cost + ")";
 
-        // Yeterli Coin varsa butonu etkinleþtirir.
         upgradeButton.interactable =
             upgradeManager.HasEnoughCoins(characterId, upgradeId);
     }
@@ -147,19 +174,16 @@ public class MainMenuController : MonoBehaviour
     // Ortak Augment yükseltmesinin arayüzünü günceller.
     private void UpdateAugmentUI()
     {
-        // Augment seviyesini ve mevcut haklarý alýr.
         int level = upgradeManager.GetAugmentLevel();
         int options = upgradeManager.GetAugmentOptionCount();
         int rolls = upgradeManager.GetAugmentRollCount();
         int cost = upgradeManager.GetAugmentUpgradeCost();
 
-        // Augment bilgilerini ortak seviye kurallarýna göre gösterir.
         augmentUpgradeText.text =
             "AUGMENT" +
             "\nLevel: " + level + " / " + AugmentRules.MaxLevel +
             "\nOptions: " + options + " Rolls: " + rolls;
 
-        // Maksimum seviyede butonu devre dýþý býrakýr.
         if (cost == -1)
         {
             augmentUpgradeButtonText.text = "MAX LEVEL";
@@ -167,12 +191,10 @@ public class MainMenuController : MonoBehaviour
             return;
         }
 
-        // Seviyeye göre kilit açma veya yükseltme yazýsýný gösterir.
         augmentUpgradeButtonText.text =
             (level == 0 ? "UNLOCK" : "UPGRADE") +
             " (" + cost + ")";
 
-        // Satýn alma koþullarý uygunsa butonu etkinleþtirir.
         augmentUpgradeButton.interactable =
             upgradeManager.CanUpgradeAugment();
     }
@@ -186,7 +208,7 @@ public class MainMenuController : MonoBehaviour
         UpdateUpgradesUI();
     }
 
-    // Yükseltme ekranýný kapatýp ana menüye döner.
+    // Yükseltme ekranýndan ana menüye döner.
     public void CloseUpgrades()
     {
         upgradesPanel.SetActive(false);
@@ -200,17 +222,45 @@ public class MainMenuController : MonoBehaviour
         modeSelectionPanel.SetActive(true);
     }
 
-    // Ana menüye geri döner.
+    // Mod seçim ekranýndan ana menüye döner.
     public void BackToMainMenu()
     {
         modeSelectionPanel.SetActive(false);
         mainMenuPanel.SetActive(true);
     }
 
-    // Solo modunu seçili karakterin güncel özellikleriyle baþlatýr.
+    // Ana menüden karakter seçim ekranýný açar.
+    public void OpenCharacterSelection()
+    {
+        if (characterSelectionPanel == null)
+            return;
+
+        mainMenuPanel.SetActive(false);
+        characterSelectionPanel.SetActive(true);
+    }
+
+    // Karakter seçim ekranýndan ana menüye döner.
+    public void CloseCharacterSelection()
+    {
+        if (characterSelectionPanel == null)
+            return;
+
+        characterSelectionPanel.SetActive(false);
+        mainMenuPanel.SetActive(true);
+
+        UpdatePermanentCoinUI();
+
+        if (characterSelectionUI != null)
+        {
+            characterSelectionUI.UpdateSelectedCharacterImage();
+        }
+    }
+
+    // Solo modunu seçili karakterin özellikleriyle baþlatýr.
     public void StartSoloGame()
     {
-        CharacterData character = characterSelectionManager.SelectedCharacter;
+        CharacterData character =
+            characterSelectionManager.SelectedCharacter;
 
         if (character == null)
         {
@@ -220,16 +270,22 @@ public class MainMenuController : MonoBehaviour
 
         // Yükseltmeler dahil maksimum caný hesaplar.
         int health = character.baseHealth + Mathf.RoundToInt(
-            upgradeManager.GetUpgradeValue(character.characterId, "health"));
+            upgradeManager.GetUpgradeValue(
+                character.characterId, "health"
+            )
+        );
 
         // Yükseltmeler dahil hareket hýzýný hesaplar.
         float moveSpeed = character.baseMoveSpeed +
-            upgradeManager.GetUpgradeValue(character.characterId, "moveSpeed");
+            upgradeManager.GetUpgradeValue(
+                character.characterId, "moveSpeed"
+            );
 
-        // Hesaplanan özellikleri merkezi veri yöneticisine aktarýr.
-        GameDataManager.Instance.SetCharacterStats(health, moveSpeed);
+        // Karakter özelliklerini merkezi veri yöneticisine aktarýr.
+        GameDataManager.Instance.SetCharacterStats(
+            health, moveSpeed
+        );
 
-        // Ana oyun sahnesini yükler.
         SceneManager.LoadScene("MainScene");
     }
 
