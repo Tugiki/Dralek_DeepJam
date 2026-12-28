@@ -3,24 +3,26 @@ using UnityEngine;
 // Oyunun kalýcý ve geçici oyuncu verilerini yönetir.
 public class GameDataManager : MonoBehaviour
 {
-    // Merkezi veri yöneticisine eriþim saðlar.
     public static GameDataManager Instance { get; private set; }
 
-    // Oyuncunun kalýcý kayýt verilerini tutar.
     public PlayerSaveData SaveData { get; private set; }
 
     // Seçili karakterin oyun baþlangýcýndaki özellikleri.
     public int CharacterHealth { get; private set; } = 5;
     public float CharacterMoveSpeed { get; private set; } = 5f;
 
+    // Seçili silahýn sahneler arasýnda taþýnan verisi.
+    public WeaponData SelectedWeaponData { get; private set; }
+
     // Tur Coin miktarý deðiþtiðinde arayüzü bilgilendirir.
     public static event System.Action<int> OnRunCoinsChanged;
 
-    // Oyun turunda toplanan geçici Coin miktarý.
     public int RunCoins { get; private set; }
 
-    // Tur Coin'lerinin birden fazla aktarýlmasýný engeller.
     private bool runCoinsBanked;
+
+    // Kesirli Coin bonuslarýnýn kaybolmasýný önler.
+    private double coinRemainder;
 
     private void Awake()
     {
@@ -45,40 +47,67 @@ public class GameDataManager : MonoBehaviour
         CharacterMoveSpeed = moveSpeed;
     }
 
+    // Seçili silahýn verisini bellekte tutar.
+    public void SetWeaponData(WeaponData weapon)
+    {
+        SelectedWeaponData = weapon;
+    }
+
     // Yeni oyun turunu baþlatýr.
     public void StartNewRun()
     {
         RunCoins = 0;
+        coinRemainder = 0;
         runCoinsBanked = false;
 
         OnRunCoinsChanged?.Invoke(RunCoins);
     }
 
-    // Oyun sýrasýnda toplanan Coin'leri geçici bakiyeye ekler.
+    // Aktif silahýn Coin çarpanýný getirir.
+    private float GetCoinMultiplier()
+    {
+        if (SelectedWeaponData != null &&
+            SelectedWeaponData.passiveType ==
+            WeaponPassiveType.CoinMultiplier)
+        {
+            return Mathf.Max(0f, SelectedWeaponData.passiveValue);
+        }
+
+        return 1f;
+    }
+
+    // Toplanan Coin'leri silah bonusuyla birlikte ekler.
     public void AddRunCoins(int amount)
     {
         if (amount <= 0 || runCoinsBanked)
-        {
             return;
-        }
 
-        RunCoins += amount;
+        double total =
+            amount * (double)GetCoinMultiplier() + coinRemainder;
+
+        double wholeCoins = System.Math.Floor(total);
+
+        // Tam sayýya dönüþmeyen kýsmý sonraki Coin'e aktarýr.
+        coinRemainder = total - wholeCoins;
+
+        int earnedCoins = (int)System.Math.Min(
+            wholeCoins,
+            int.MaxValue - RunCoins
+        );
+
+        RunCoins += earnedCoins;
 
         OnRunCoinsChanged?.Invoke(RunCoins);
 
         Debug.Log("Tur Coin miktarý: " + RunCoins);
     }
 
-    // Tur Coin'lerini kalýcý bakiyeye aktarýr ve sonucu bildirir.
+    // Tur Coin'lerini kalýcý bakiyeye aktarýr.
     public bool BankRunCoins()
     {
-        // Daha önce aktarýldýysa tekrar Coin eklemez.
         if (runCoinsBanked)
-        {
             return true;
-        }
 
-        // Kayýt verisinin mevcut olduðunu kontrol eder.
         if (SaveData == null)
         {
             Debug.LogError("Coin aktarýmý için kayýt verisi bulunamadý!");
@@ -87,7 +116,6 @@ public class GameDataManager : MonoBehaviour
 
         int earnedCoins = RunCoins;
 
-        // Kazanýlan Coin'leri kalýcý bakiyeye aktarýr.
         if (earnedCoins > 0)
         {
             if (!ChangeCoins(earnedCoins))
@@ -98,7 +126,6 @@ public class GameDataManager : MonoBehaviour
         }
         else if (!SaveGame())
         {
-            // Coin kazanýlmasa bile kayýt iþlemini doðrular.
             return false;
         }
 
@@ -106,6 +133,7 @@ public class GameDataManager : MonoBehaviour
         runCoinsBanked = true;
 
         RunCoins = 0;
+        coinRemainder = 0;
 
         OnRunCoinsChanged?.Invoke(RunCoins);
 
@@ -136,19 +164,14 @@ public class GameDataManager : MonoBehaviour
     private bool ChangeCoins(int amount)
     {
         if (SaveData == null)
-        {
             return false;
-        }
 
         int previousCoins = SaveData.coins;
 
-        // Yeni bakiyenin geçerli sayý aralýðýnda kalmasýný saðlar.
         long newCoins = (long)previousCoins + amount;
 
         if (newCoins < 0 || newCoins > int.MaxValue)
-        {
             return false;
-        }
 
         SaveData.coins = (int)newCoins;
 
@@ -190,7 +213,6 @@ public class GameDataManager : MonoBehaviour
 
         SaveData.selectedCharacterId = characterId;
 
-        // Kayýt baþarýsýz olursa önceki seçimi geri yükler.
         if (!SaveGame())
         {
             SaveData.selectedCharacterId = previousId;

@@ -1,12 +1,26 @@
-
 using UnityEngine;
 
+// Oyuncunun silahýnýn düþmanlara verdiði hasarý yönetir.
 public class WeaponDamage : MonoBehaviour
 {
     [SerializeField] private int damage = 1;
 
+    private void Awake()
+    {
+        // Seçili silahýn hasar deðerini yükler.
+        if (GameDataManager.Instance != null &&
+            GameDataManager.Instance.SelectedWeaponData != null)
+        {
+            damage = Mathf.Max(
+                1,
+                GameDataManager.Instance.SelectedWeaponData.damage
+            );
+        }
+    }
+
     private void OnTriggerEnter2D(Collider2D other)
     {
+        // Normal düþmana hasar verir.
         if (other.CompareTag("Enemy"))
         {
             EnemyHealth enemyHealth =
@@ -21,6 +35,7 @@ public class WeaponDamage : MonoBehaviour
             return;
         }
 
+        // Boss hasarýný mevcut BossHealth sistemine iletir.
         if (other.CompareTag("Boss"))
         {
             BossHealth bossHealth =

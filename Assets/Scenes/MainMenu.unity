@@ -328,6 +328,7 @@ GameObject:
   m_Component:
   - component: {fileID: 110343625}
   - component: {fileID: 110343624}
+  - component: {fileID: 110343626}
   m_Layer: 0
   m_Name: WeaponManager
   m_TagString: Untagged
@@ -366,6 +367,23 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &110343626
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 110343623}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f099355aeab2e334c949672a20701851, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponSelectionUI
+  mainMenuPanel: {fileID: 1568768893}
+  equipmentPanel: {fileID: 1359588481}
+  weaponContainer: {fileID: 7090161}
+  weaponCardPrefab: {fileID: 8143390915065199825, guid: f1b0c37ddddaa3a47b52c2798da19f99, type: 3}
+  permanentCoinText: {fileID: 1363069324}
 --- !u!1 &119585734
 GameObject:
   m_ObjectHideFlags: 0
@@ -3361,9 +3379,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 1714502830}
-        m_TargetAssemblyTypeName: MainMenuController, Assembly-CSharp
-        m_MethodName: CloseCharacterSelection
+      - m_Target: {fileID: 110343626}
+        m_TargetAssemblyTypeName: WeaponSelectionUI, Assembly-CSharp
+        m_MethodName: CloseEquipment
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -4708,7 +4726,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1327487705}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 110343626}
+        m_TargetAssemblyTypeName: WeaponSelectionUI, Assembly-CSharp
+        m_MethodName: OpenEquipment
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &1327487705
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4827,7 +4857,6 @@ RectTransform:
   - {fileID: 666485999}
   - {fileID: 7090161}
   - {fileID: 943018350}
-  - {fileID: 1363069323}
   m_Father: {fileID: 1887741972}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -4903,7 +4932,7 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1359588482}
+  m_Father: {fileID: 1887741972}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
@@ -6783,6 +6812,7 @@ RectTransform:
   - {fileID: 1917590881}
   - {fileID: 1359588482}
   - {fileID: 1714502829}
+  - {fileID: 1363069323}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}

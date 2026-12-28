@@ -8,10 +8,8 @@ public class WeaponManager : MonoBehaviour
     [Header("Silah Tanýmlarý")]
     [SerializeField] private WeaponData[] weapons;
 
-    // Kayýtlý silahlara dýþarýdan eriþim saðlar.
     public WeaponData[] Weapons => weapons;
 
-    // Seçili silahý tutar.
     public WeaponData SelectedWeapon { get; private set; }
 
     // Merkezi kayýt verisine eriþir.
@@ -42,7 +40,7 @@ public class WeaponManager : MonoBehaviour
             changed = true;
         }
 
-        // Varsayýlan olarak açýk olan silahlarý kayda ekler.
+        // Varsayýlan silahlarý açar.
         foreach (WeaponData weapon in weapons)
         {
             if (!IsWeaponRegistered(weapon))
@@ -83,11 +81,13 @@ public class WeaponManager : MonoBehaviour
             changed = true;
         }
 
-        // Yalnýzca kayýt deðiþtiðinde dosyaya yazar.
         if (changed && !GameDataManager.Instance.SaveGame())
         {
             Debug.LogError("Baþlangýç silahlarý kaydedilemedi!");
         }
+
+        // Kayýtlý silahý oyun sahnesine aktarýlmak üzere hazýrlar.
+        GameDataManager.Instance.SetWeaponData(SelectedWeapon);
     }
 
     // Kimliðine göre silah verisini bulur.
@@ -111,14 +111,14 @@ public class WeaponManager : MonoBehaviour
         return null;
     }
 
-    // Silahýn geçerli ve kayýtlý bir taným olduðunu kontrol eder.
+    // Silahýn kayýtlý bir taným olduðunu kontrol eder.
     public bool IsWeaponRegistered(WeaponData weapon)
     {
         return weapon != null &&
                FindWeapon(weapon.weaponId) == weapon;
     }
 
-    // Silahýn oyuncu tarafýndan açýlýp açýlmadýðýný kontrol eder.
+    // Silahýn kilit durumunu kontrol eder.
     public bool IsWeaponUnlocked(string weaponId)
     {
         return SaveData != null &&
@@ -126,7 +126,7 @@ public class WeaponManager : MonoBehaviour
                SaveData.unlockedWeaponIds.Contains(weaponId);
     }
 
-    // Silahýn satýn alýnabilir olup olmadýðýný kontrol eder.
+    // Silahýn satýn alýnabilir olduðunu kontrol eder.
     public bool CanUnlockWeapon(WeaponData weapon)
     {
         if (SaveData == null ||
@@ -141,7 +141,7 @@ public class WeaponManager : MonoBehaviour
         return SaveData.coins >= cost;
     }
 
-    // Silahý satýn alýr ve kalýcý olarak kaydeder.
+    // Silahý satýn alýr ve kaydeder.
     public bool TryUnlockWeapon(WeaponData weapon)
     {
         if (!CanUnlockWeapon(weapon))
@@ -158,10 +158,9 @@ public class WeaponManager : MonoBehaviour
         SaveData.coins -= cost;
         SaveData.unlockedWeaponIds.Add(weapon.weaponId);
 
-        // Coin ve silah bilgilerini birlikte kaydeder.
+        // Kayýt baþarýsýzsa satýn alma iþlemini geri alýr.
         if (!GameDataManager.Instance.SaveGame())
         {
-            // Kayýt baþarýsýzsa iþlemi geri alýr.
             SaveData.coins = previousCoins;
             SaveData.unlockedWeaponIds.Remove(weapon.weaponId);
 
@@ -181,10 +180,10 @@ public class WeaponManager : MonoBehaviour
             return false;
         }
 
-        // Zaten seçili olan silahý tekrar kaydetmez.
         if (SelectedWeapon == weapon &&
             SaveData.selectedWeaponId == weapon.weaponId)
         {
+            GameDataManager.Instance.SetWeaponData(weapon);
             return true;
         }
 
@@ -194,12 +193,14 @@ public class WeaponManager : MonoBehaviour
 
         if (!GameDataManager.Instance.SaveGame())
         {
-            // Kayýt baþarýsýzsa önceki seçimi korur.
             SaveData.selectedWeaponId = previousId;
             return false;
         }
 
         SelectedWeapon = weapon;
+
+        // Baþarýlý seçimi merkezi veri yöneticisine aktarýr.
+        GameDataManager.Instance.SetWeaponData(weapon);
 
         return true;
     }
