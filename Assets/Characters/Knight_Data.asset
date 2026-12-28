@@ -19,5 +19,6 @@ MonoBehaviour:
   maxUpgradeLevel: 5
   baseHealth: 5
   baseMoveSpeed: 3
-  characterSprite: {fileID: 0}
-  weaponPrefab: {fileID: 0}
+  characterSprite: {fileID: -7527145504033472756, guid: 82c6df258cd54714f9ce38c9b1f6454e, type: 3}
+  gameplaySprite: {fileID: 659797372610145418, guid: fec9d78ebcc8423438215bedc1003350, type: 3}
+  animatorController: {fileID: 0}

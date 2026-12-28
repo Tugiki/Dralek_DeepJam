@@ -4993,14 +4993,6 @@ PrefabInstance:
       propertyPath: healthText
       value: 
       objectReference: {fileID: 1211054306}
-    - target: {fileID: 151595273573008965, guid: 284319954072b084d9746d1dc802add0, type: 3}
-      propertyPath: gameOverText
-      value: 
-      objectReference: {fileID: 653181249}
-    - target: {fileID: 151595273573008965, guid: 284319954072b084d9746d1dc802add0, type: 3}
-      propertyPath: restartButton
-      value: 
-      objectReference: {fileID: 1800650879}
     - target: {fileID: 2824599254936184601, guid: 284319954072b084d9746d1dc802add0, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0

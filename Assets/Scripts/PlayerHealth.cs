@@ -18,7 +18,6 @@ public class PlayerHealth : MonoBehaviour
 
     private int remainingFlashes;
 
-    // Oyuncunun can göstergesi.
     [SerializeField] private TMP_Text healthText;
 
     private void Awake()
@@ -45,22 +44,40 @@ public class PlayerHealth : MonoBehaviour
         Debug.Log("Oyuncunun caný: " + currentHealth);
     }
 
+    // Oyuncunun canýný maksimum can sýnýrýna kadar yeniler.
+    public void Heal(int amount)
+    {
+        if (isDead || amount <= 0 ||
+            currentHealth >= maxHealth)
+        {
+            return;
+        }
+
+        int healedAmount = Mathf.Min(
+            amount,
+            maxHealth - currentHealth
+        );
+
+        currentHealth += healedAmount;
+
+        UpdateHealthUI();
+
+        Debug.Log("Yenilenen can: " + healedAmount);
+    }
+
     // Maksimum caný belirtilen katsayýyla deðiþtirir.
     public void MultiplyMaxHealth(float multiplier)
     {
         if (isDead || multiplier <= 0f)
             return;
 
-        // Sonucu aþaðý yuvarlar ve en az 1 can býrakýr.
         maxHealth = Mathf.Max(
             1,
             Mathf.FloorToInt(maxHealth * multiplier)
         );
 
-        // Mevcut caný yeni maksimum canla sýnýrlandýrýr.
         currentHealth = Mathf.Min(currentHealth, maxHealth);
 
-        // Can göstergesini anýnda günceller.
         UpdateHealthUI();
 
         Debug.Log(
@@ -90,7 +107,6 @@ public class PlayerHealth : MonoBehaviour
             "Oyuncu hasar aldý! Kalan can: " + currentHealth
         );
 
-        // Can sýfýra ulaþtýðýnda oyun sonu iþlemini baþlatýr.
         if (currentHealth <= 0)
         {
             Die();
@@ -118,7 +134,6 @@ public class PlayerHealth : MonoBehaviour
 
         CancelInvoke(nameof(FlashPlayer));
 
-        // Hasar efektini sonlandýrýr.
         if (spriteRenderer != null)
         {
             spriteRenderer.enabled = true;
