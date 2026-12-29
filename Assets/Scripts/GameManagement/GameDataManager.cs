@@ -11,6 +11,9 @@ public class GameDataManager : MonoBehaviour
     public int CharacterHealth { get; private set; } = 5;
     public float CharacterMoveSpeed { get; private set; } = 5f;
 
+    // Seçili karakterin sahneler arasýnda taþýnan verisi.
+    public CharacterData SelectedCharacterData { get; private set; }
+
     // Seçili silahýn sahneler arasýnda taþýnan verisi.
     public WeaponData SelectedWeaponData { get; private set; }
 
@@ -45,6 +48,12 @@ public class GameDataManager : MonoBehaviour
     {
         CharacterHealth = health;
         CharacterMoveSpeed = moveSpeed;
+    }
+
+    // Seçili karakterin verisini bellekte tutar.
+    public void SetCharacterData(CharacterData character)
+    {
+        SelectedCharacterData = character;
     }
 
     // Seçili silahýn verisini bellekte tutar.
@@ -87,7 +96,7 @@ public class GameDataManager : MonoBehaviour
 
         double wholeCoins = System.Math.Floor(total);
 
-        // Tam sayýya dönüþmeyen kýsmý sonraki Coin'e aktarýr.
+        // Kesirli kýsmý sonraki Coin'e aktarýr.
         coinRemainder = total - wholeCoins;
 
         int earnedCoins = (int)System.Math.Min(

@@ -7,40 +7,69 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private float jumpForce = 12f;
     [SerializeField] private float slamSpeed = 20f;
 
-    // Zýplama sonrasýnda Ground Slam için gereken bekleme süresi.
-    [SerializeField, Min(0f)] private float slamDelay = 0.15f;
+    [SerializeField, Min(0f)]
+    private float slamDelay = 0.15f;
 
     private Rigidbody2D rb;
     private Animator animator;
+    private SpriteRenderer spriteRenderer;
 
-    // Oyuncunun yatay hareket yönünü tutar.
     private float horizontalInput = 1f;
 
     private bool isGrounded;
     private bool isGroundSlamming;
 
-    // Ground Slam yeteneðinin kullanýlabileceði zamaný tutar.
     private float slamAvailableTime;
 
-    // Oyuncunun baktýðý yönü dýþarýya bildirir.
+    // Oyuncunun hareket durumlarýný dýþarýya bildirir.
     public float FacingDirection => horizontalInput;
-
-    // Ground Slam durumunu dýþarýya bildirir.
     public bool IsGroundSlamming => isGroundSlamming;
+    public bool IsGrounded => isGrounded;
 
     private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
         animator = GetComponent<Animator>();
+        spriteRenderer = GetComponent<SpriteRenderer>();
 
         // Yükseltmeler dahil hareket hýzýný alýr.
         if (GameDataManager.Instance != null)
         {
-            moveSpeed = GameDataManager.Instance.CharacterMoveSpeed;
+            moveSpeed =
+                GameDataManager.Instance.CharacterMoveSpeed;
+        }
+
+        ApplyCharacterVisuals();
+    }
+
+    // Seçili karakterin görsellerini ve animasyonlarýný yükler.
+    private void ApplyCharacterVisuals()
+    {
+        if (GameDataManager.Instance == null)
+            return;
+
+        CharacterData character =
+            GameDataManager.Instance.SelectedCharacterData;
+
+        if (character == null)
+            return;
+
+        if (spriteRenderer != null &&
+            character.gameplaySprite != null)
+        {
+            spriteRenderer.sprite = character.gameplaySprite;
+            spriteRenderer.flipX = false;
+        }
+
+        if (animator != null &&
+            character.animatorController != null)
+        {
+            animator.runtimeAnimatorController =
+                character.animatorController;
         }
     }
 
-    // Mevcut hareket hýzýný belirtilen katsayýyla deðiþtirir.
+    // Hareket hýzýný belirtilen katsayýyla deðiþtirir.
     public void MultiplyMoveSpeed(float multiplier)
     {
         if (multiplier <= 0f)
@@ -53,11 +82,8 @@ public class PlayerController : MonoBehaviour
 
     private void Update()
     {
-        // Oyun durdurulduðunda oyuncu girdilerini engeller.
         if (Time.timeScale == 0f)
-        {
             return;
-        }
 
         // Oyuncunun yatay hareket yönünü deðiþtirir.
         if (Input.GetKeyDown(KeyCode.D) ||
@@ -84,11 +110,10 @@ public class PlayerController : MonoBehaviour
 
             isGrounded = false;
 
-            // Ground Slam kullanýmýný belirli bir süre engeller.
             slamAvailableTime = Time.time + slamDelay;
         }
 
-        // Bekleme süresi tamamlandýysa Ground Slam baþlatýr.
+        // Ground Slam hareketini baþlatýr.
         if (!isGrounded && !isGroundSlamming &&
             Time.time >= slamAvailableTime &&
             (Input.GetKeyDown(KeyCode.S) ||
@@ -97,21 +122,33 @@ public class PlayerController : MonoBehaviour
             StartGroundSlam();
         }
 
-        // Hareket animasyonlarýný günceller.
-        if (animator != null)
-        {
-            animator.SetFloat(
-                "Speed",
-                isGroundSlamming ? 0f : Mathf.Abs(horizontalInput)
-            );
+        UpdateAnimations();
+    }
 
-            animator.SetBool("IsGrounded", isGrounded);
+    // Karakterin yönünü ve animasyonlarýný günceller.
+    private void UpdateAnimations()
+    {
+        if (spriteRenderer != null)
+        {
+            spriteRenderer.flipX = horizontalInput < 0f;
         }
+
+        if (animator == null ||
+            animator.runtimeAnimatorController == null)
+        {
+            return;
+        }
+
+        animator.SetBool("IsGrounded", isGrounded);
+
+        animator.SetBool(
+            "IsGroundSlamming",
+            isGroundSlamming
+        );
     }
 
     private void FixedUpdate()
     {
-        // Ground Slam sýrasýnda dikey hareket uygular.
         if (isGroundSlamming)
         {
             rb.linearVelocity = new Vector2(0f, -slamSpeed);

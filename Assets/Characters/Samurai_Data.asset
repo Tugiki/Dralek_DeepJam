@@ -21,4 +21,4 @@ MonoBehaviour:
   baseMoveSpeed: 3
   characterSprite: {fileID: -7527145504033472756, guid: 5b88d118d4945914d95982fa17b250a7, type: 3}
   gameplaySprite: {fileID: 659797372610145418, guid: 916d62ee440c3b84a9fa7613ec7970f0, type: 3}
-  animatorController: {fileID: 0}
+  animatorController: {fileID: 22100000, guid: 524a0d87b6ffd0443af40d00fc92cea6, type: 2}

@@ -8,4 +8,10 @@ AnimatorOverrideController:
   m_PrefabAsset: {fileID: 0}
   m_Name: Samurai_Override
   m_Controller: {fileID: 9100000, guid: fba329fdd11e8824da765d29ba610ebd, type: 2}
-  m_Clips: []
+  m_Clips:
+  - m_OriginalClip: {fileID: 7400000, guid: d45edc30c7de67f48b1d77e76f8ccbd0, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 2a70a41b77c6b254cafe555a5fb77898, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 70b094b7158e9b64f8363f31c29a388d, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 66f4fb604eeef4545b5b9744cd4c122a, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 4b41b28709a1e5d4e801b662a6663d4d, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 2de6d58492bd9bf479f2efe34a5a9cef, type: 2}

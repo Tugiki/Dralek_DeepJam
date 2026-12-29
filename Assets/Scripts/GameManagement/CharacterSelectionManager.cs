@@ -1,15 +1,13 @@
 using UnityEngine;
 
-// Oyuncunun seçili karakterini yönetir.
+// Karakter seçimini ve kayýtlý karakterin yüklenmesini yönetir.
 public class CharacterSelectionManager : MonoBehaviour
 {
-    [Header("Karakter Sistemi")]
     [SerializeField] private CharacterUnlockManager unlockManager;
 
-    // Oyuncunun mevcut seçili karakteri.
     private CharacterData selectedCharacter;
 
-    // Diðer sistemlerin seçili karaktere eriþmesini saðlar.
+    // Seçili karaktere dýþarýdan eriþim saðlar.
     public CharacterData SelectedCharacter => selectedCharacter;
 
     private void Start()
@@ -17,88 +15,73 @@ public class CharacterSelectionManager : MonoBehaviour
         LoadSelectedCharacter();
     }
 
-    // Kayýtlý karakter seçimini yükler.
+    // Kayýtlý karakteri yükler.
     private void LoadSelectedCharacter()
     {
         GameDataManager manager = GameDataManager.Instance;
 
-        if (manager == null || manager.SaveData == null)
+        if (manager == null ||
+            manager.SaveData == null ||
+            unlockManager == null)
         {
-            Debug.LogError("Karakter seçimi: Kayýt sistemi bulunamadý!");
+            Debug.LogError("Karakter seçim sistemi baþlatýlamadý!");
             return;
         }
 
-        if (unlockManager == null)
+        string selectedId =
+            manager.SaveData.selectedCharacterId;
+
+        CharacterData character =
+            unlockManager.FindCharacter(selectedId);
+
+        // Karakterin geçerli ve açýk olduðunu kontrol eder.
+        if (character == null ||
+            !unlockManager.IsCharacterUnlocked(character.characterId))
         {
-            Debug.LogError("CharacterUnlockManager atanmamýþ!");
-            return;
-        }
+            selectedCharacter = null;
+            manager.SetCharacterData(null);
 
-        string selectedId = manager.SaveData.selectedCharacterId;
-
-        // Kayýtlý karakterin tanýmýný bulur.
-        CharacterData character = unlockManager.FindCharacter(selectedId);
-
-        if (character == null)
-        {
             Debug.LogWarning("Kayýtlý karakter bulunamadý!");
             return;
         }
 
-        // Kilitli karakterin yüklenmesini engeller.
-        if (!unlockManager.IsCharacterUnlocked(selectedId))
-        {
-            Debug.LogWarning("Seçili karakterin kilidi açýk deðil!");
-            return;
-        }
-
         selectedCharacter = character;
 
-        Debug.Log(character.characterName + " karakteri yüklendi!");
+        // Karakter verisini oyun sahnesine aktarýlmak üzere tutar.
+        manager.SetCharacterData(character);
     }
 
-    // Oyuncunun karakter seçimini deðiþtirir.
+    // Açýlmýþ bir karakteri seçer.
     public bool SelectCharacter(CharacterData character)
     {
         GameDataManager manager = GameDataManager.Instance;
 
-        if (manager == null || manager.SaveData == null)
+        if (manager == null ||
+            manager.SaveData == null ||
+            unlockManager == null ||
+            character == null)
         {
-            Debug.LogError("Karakter seçimi: Kayýt sistemi bulunamadý!");
             return false;
         }
 
-        if (unlockManager == null)
+        if (!unlockManager.IsCharacterRegistered(character) ||
+            !unlockManager.IsCharacterUnlocked(character.characterId))
         {
-            Debug.LogError("CharacterUnlockManager atanmamýþ!");
             return false;
         }
 
-        // Karakterin tanýmlý karakterlerden biri olduðunu kontrol eder.
-        if (!unlockManager.IsCharacterRegistered(character))
-        {
-            Debug.LogWarning("Geçersiz veya kayýtlý olmayan karakter!");
-            return false;
-        }
-
-        // Kilitli karakterlerin seçilmesini engeller.
-        if (!unlockManager.IsCharacterUnlocked(character.characterId))
-        {
-            Debug.LogWarning("Bu karakterin kilidi açýk deðil!");
-            return false;
-        }
-
-        // Karakter seçimini kalýcý kayýt dosyasýna kaydeder.
+        // Seçimi kalýcý olarak kaydeder.
         if (!manager.SetSelectedCharacter(character.characterId))
         {
-            Debug.LogError("Karakter seçimi kaydedilemedi!");
             return false;
         }
 
-        // Baþarýlý kayýt sonrasýnda seçili karakteri günceller.
         selectedCharacter = character;
 
-        Debug.Log(character.characterName + " seçildi!");
+        // Baþarýlý seçimi merkezi veri yöneticisine aktarýr.
+        manager.SetCharacterData(character);
+
+        Debug.Log("Seçili karakter: " + character.characterName);
 
         return true;
     }

@@ -22,4 +22,4 @@ MonoBehaviour:
   passiveType: 1
   passiveValue: 1
   passiveThreshold: 50
-  weaponSprite: {fileID: 0}
+  weaponSprite: {fileID: 21300000, guid: ad360b5941dddd94897be33cc2bbe29b, type: 3}

@@ -4993,6 +4993,14 @@ PrefabInstance:
       propertyPath: healthText
       value: 
       objectReference: {fileID: 1211054306}
+    - target: {fileID: 444425319970510820, guid: 284319954072b084d9746d1dc802add0, type: 3}
+      propertyPath: m_Size.x
+      value: 0.7635338
+      objectReference: {fileID: 0}
+    - target: {fileID: 444425319970510820, guid: 284319954072b084d9746d1dc802add0, type: 3}
+      propertyPath: m_Offset.x
+      value: -0.118233114
+      objectReference: {fileID: 0}
     - target: {fileID: 2824599254936184601, guid: 284319954072b084d9746d1dc802add0, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
