@@ -320,7 +320,7 @@ public class WarriorMovement : MonoBehaviour
 
     private void LateUpdate()
     {
-        // Animator sonrasýnda doðru yönü ve konumu korur.
+        // Karakterin ve silahýn doðru yönünü korur.
         ApplyFacingDirection();
 
         if (weaponVisual == null ||
@@ -337,24 +337,20 @@ public class WarriorMovement : MonoBehaviour
 
             int frame = Mathf.FloorToInt(
                 weaponAnimationTime * fps
-            ) % 4;
+            ) % 2;
 
-            // Geri, merkez, ileri, merkez.
-            if (frame == 0)
-            {
-                offset = -weaponAnimationAmplitude;
-            }
-            else if (frame == 2)
-            {
-                offset = weaponAnimationAmplitude;
-            }
+            // Ýki kareli geri ve ileri animasyonu.
+            offset = frame == 0
+                ? -weaponAnimationAmplitude
+                : weaponAnimationAmplitude;
 
             weaponAnimationTime =
                 (weaponAnimationTime + Time.deltaTime)
-                % (4f / fps);
+                % (2f / fps);
         }
         else
         {
+            // Beklerken ve havadayken animasyonu sýfýrlar.
             weaponAnimationTime = 0f;
         }
 
