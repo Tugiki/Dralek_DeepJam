@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 6287658671240942859}
   - component: {fileID: 5698837390668009547}
   - component: {fileID: 8862516870031978170}
+  - component: {fileID: 5011574528428146468}
   m_Layer: 6
   m_Name: Archer
   m_TagString: Enemy
@@ -85,10 +86,10 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 4
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -2413806693520163455, guid: a86470a33a6bf42c4b3595704624658b, type: 3}
-  m_Color: {r: 0, g: 0, b: 1, a: 1}
+  m_Sprite: {fileID: 6637971766346068512, guid: db9b100ade43a854783d8d9e0076ae5d, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -210,6 +211,28 @@ MonoBehaviour:
   maxShotInterval: 6
   arrowSpawnOffset: 0.6
   stayDuration: 15
+--- !u!95 &5011574528428146468
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2540652118255364715}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 70b8d2d585778b443b3b4b5adc40647c, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1001 &5312651157097883955
 PrefabInstance:
   m_ObjectHideFlags: 0

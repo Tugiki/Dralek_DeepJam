@@ -10,6 +10,7 @@ public class PlayerArrowMovement : MonoBehaviour
     [SerializeField] private float destroyX = 10f;
 
     private Rigidbody2D rb;
+    private SpriteRenderer spriteRenderer;
     private float direction = 1f;
 
     // Daha önce iþlenen oyun nesnelerini saklar.
@@ -19,11 +20,21 @@ public class PlayerArrowMovement : MonoBehaviour
     private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
+        spriteRenderer = GetComponentInChildren<SpriteRenderer>();
+        UpdateSpriteDirection();
     }
 
     public void SetDirection(float newDirection)
     {
         direction = Mathf.Sign(newDirection);
+        UpdateSpriteDirection();
+    }
+
+    // Yalnýzca görseli hareket yönüne göre çevirir.
+    private void UpdateSpriteDirection()
+    {
+        if (spriteRenderer != null)
+            spriteRenderer.flipX = direction < 0f;
     }
 
     private void FixedUpdate()

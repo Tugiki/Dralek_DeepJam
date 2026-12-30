@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 9126574598543100475}
   - component: {fileID: 63547293433302191}
   - component: {fileID: 380572906270622090}
+  - component: {fileID: 6093090150531837443}
   m_Layer: 6
   m_Name: Warrior
   m_TagString: Enemy
@@ -86,10 +87,10 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 4
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -2413806693520163455, guid: a86470a33a6bf42c4b3595704624658b, type: 3}
-  m_Color: {r: 1, g: 0.52619624, b: 0, a: 1}
+  m_Sprite: {fileID: 659797372610145418, guid: 8d078b1f9697f6e40a1203cef8eaf1e5, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -216,6 +217,35 @@ MonoBehaviour:
   maxMoveDistance: 5
   minWaitTime: 0.3
   maxWaitTime: 0.5
+  enemyWeapon: {fileID: 1995781755818399783}
+  runSpriteFacesLeft: 0
+  jumpSpriteFacesLeft: 0
+  weaponVisual: {fileID: 5050764861338494809}
+  enableWeaponAnimation: 1
+  weaponAnimationFPS: 4
+  weaponAnimationAmplitude: 0.05
+--- !u!95 &6093090150531837443
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1577115020209083466}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 9aaab09e5c6460c4a9a557f4c57c9625, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &3969434751746659161
 GameObject:
   m_ObjectHideFlags: 0
@@ -306,21 +336,21 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 8332627057380948878}
     m_Modifications:
+    - target: {fileID: 1512866421349212435, guid: aadde4f192729414abbf2dc58f53edf6, type: 3}
+      propertyPath: m_Name
+      value: WeaponVisual
+      objectReference: {fileID: 0}
     - target: {fileID: 2879147244917352905, guid: aadde4f192729414abbf2dc58f53edf6, type: 3}
       propertyPath: m_Name
       value: EnemyWeapon
       objectReference: {fileID: 0}
     - target: {fileID: 5425705790852721224, guid: aadde4f192729414abbf2dc58f53edf6, type: 3}
-      propertyPath: m_LocalScale.x
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 5425705790852721224, guid: aadde4f192729414abbf2dc58f53edf6, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0.862
+      value: 0.75
       objectReference: {fileID: 0}
     - target: {fileID: 5425705790852721224, guid: aadde4f192729414abbf2dc58f53edf6, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0
+      value: -0.14
       objectReference: {fileID: 0}
     - target: {fileID: 5425705790852721224, guid: aadde4f192729414abbf2dc58f53edf6, type: 3}
       propertyPath: m_LocalPosition.z
@@ -354,10 +384,6 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 7029707539346878459, guid: aadde4f192729414abbf2dc58f53edf6, type: 3}
-      propertyPath: horizontalOffset
-      value: 0.8
-      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -366,5 +392,10 @@ PrefabInstance:
 --- !u!4 &1995781755818399783 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5425705790852721224, guid: aadde4f192729414abbf2dc58f53edf6, type: 3}
+  m_PrefabInstance: {fileID: 5834846822321664623}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &5050764861338494809 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1652365474041140534, guid: aadde4f192729414abbf2dc58f53edf6, type: 3}
   m_PrefabInstance: {fileID: 5834846822321664623}
   m_PrefabAsset: {fileID: 0}
