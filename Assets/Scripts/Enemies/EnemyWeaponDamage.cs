@@ -3,9 +3,7 @@ using UnityEngine;
 
 public class EnemyWeaponDamage : MonoBehaviour
 {
-    [Header("Silah Hasar Ayarlarý")]
-    [SerializeField] private int damage = 1;
-    [SerializeField] private float damageCooldown = 1f;
+    private EnemyContactDamage contactDamage;
 
     [Header("Silah Konum Ayarlarý")]
     [SerializeField] private float horizontalOffset = 0.55f;
@@ -14,7 +12,6 @@ public class EnemyWeaponDamage : MonoBehaviour
     private Transform warrior;
     private float previousX;
     private float direction = 1f;
-    private float nextDamageTime = 0f;
 
     private Vector3 rightPosition;
     private Vector3 leftPosition;
@@ -30,6 +27,7 @@ public class EnemyWeaponDamage : MonoBehaviour
             return;
         }
 
+        contactDamage = warrior.GetComponentInChildren<EnemyContactDamage>();
         previousX = warrior.position.x;
 
         rightPosition = new Vector3(
@@ -81,27 +79,7 @@ public class EnemyWeaponDamage : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D other)
     {
-        if (!other.CompareTag("Player"))
-        {
-            return;
-        }
-
-        if (Time.time < nextDamageTime)
-        {
-            return;
-        }
-
-        PlayerHealth playerHealth =
-            other.GetComponent<PlayerHealth>();
-
-        if (playerHealth != null)
-        {
-            playerHealth.TakeDamage(damage);
-
-            nextDamageTime = Time.time + damageCooldown;
-
-            Debug.Log("EnemyWeapon oyuncuya hasar verdi!");
-        }
+        if (contactDamage != null)
+            contactDamage.TryContact(other);
     }
 }
-

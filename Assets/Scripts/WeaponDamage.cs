@@ -43,8 +43,10 @@ public class WeaponDamage : MonoBehaviour
 
             if (bossHealth != null)
             {
+                int previousHealth = bossHealth.CurrentHealth;
                 bossHealth.TakeDamage(damage);
-                Debug.Log("Player Boss'a hasar verdi!");
+                if (bossHealth.CurrentHealth < previousHealth)
+                    Debug.Log("Player Boss'a hasar verdi!");
             }
         }
     }

@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 // Haritanýn oyun akýþýný ve aþamalarýný yönetir.
@@ -8,6 +9,8 @@ public class GameLoop : MonoBehaviour
 
     [Header("Spawn System")]
     [SerializeField] private EnemySpawner enemySpawner;
+    [SerializeField] private BossHealth bossPrefab;
+    [SerializeField] private GameObject bossAlert;
 
     [Header("Augment System")]
     [SerializeField] private AugmentUI augmentUI;
@@ -80,12 +83,12 @@ public class GameLoop : MonoBehaviour
         // Hayatta kalma süresi tamamlandýðýnda Boss aþamasýna geçer.
         if (elapsedTime >= survivalDuration)
         {
-            StartBossPhase();
+            StartCoroutine(StartBossPhase());
         }
     }
 
     // Boss aþamasýný baþlatýr.
-    private void StartBossPhase()
+    private IEnumerator StartBossPhase()
     {
         bossPhase = true;
         gameStarted = false;
@@ -93,10 +96,52 @@ public class GameLoop : MonoBehaviour
         if (enemySpawner != null)
         {
             enemySpawner.StopSpawning();
+            enemySpawner.ClearAllEnemies();
         }
 
-        Debug.Log(
-            "Hayatta kalma süresi tamamlandý! Boss aþamasý baþladý!"
-        );
+        if (bossPrefab == null)
+        {
+            Debug.LogError("Boss prefab atanmamis!");
+            yield break;
+        }
+
+        const float alertDuration = 1.5f;
+        const float blinkInterval = 0.25f;
+        for (float t = 0f; t < alertDuration; t += Time.deltaTime)
+        {
+            bossAlert.SetActive(Mathf.FloorToInt(t / blinkInterval) % 2 == 0);
+            yield return null;
+        }
+        bossAlert.SetActive(false);
+
+        if (GameOverManager.Instance != null && GameOverManager.Instance.IsGameOver)
+            yield break;
+
+        Vector3 landing = bossPrefab.transform.position;
+        Vector3 spawn = landing;
+        // Sol duvar ve kamera disinda, Boss tamamen gizli baslasin.
+        const float leftWall = -10f;
+        float leftEdge = leftWall;
+        Camera cam = Camera.main;
+        if (cam != null)
+        {
+            float screenLeft = cam.ViewportToWorldPoint(
+                new Vector3(0f, 0.5f, landing.z - cam.transform.position.z)).x;
+            leftEdge = Mathf.Min(leftWall, screenLeft);
+        }
+        SpriteRenderer sprite = bossPrefab.GetComponentInChildren<SpriteRenderer>();
+        float width = sprite.sprite.bounds.size.x * Mathf.Abs(sprite.transform.lossyScale.x);
+        spawn.x = leftEdge - width * 0.5f - 0.5f;
+
+        BossHealth boss = Instantiate(bossPrefab, spawn, bossPrefab.transform.rotation);
+        boss.BossDefeated += OnBossDefeated;
+        if (boss.TryGetComponent(out GiantSlimeBossAI slime))
+            slime.BeginEntrance(landing);
+    }
+
+    private void OnBossDefeated()
+    {
+        if (GameOverManager.Instance != null)
+            GameOverManager.Instance.GameOver();
     }
 }

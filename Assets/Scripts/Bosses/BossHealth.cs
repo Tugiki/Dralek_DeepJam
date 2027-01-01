@@ -1,58 +1,54 @@
-
-using UnityEngine;
 using System;
+using System.Collections;
+using UnityEngine;
 
 public class BossHealth : MonoBehaviour
 {
     [Header("Boss Health")]
     [SerializeField] private int maxHealth = 5;
 
-    private int currentHealth;
-    private bool isDefeated = false;
+    private BossAI knight;
+    private GiantSlimeBossAI slime;
 
-    public bool IsDefeated => isDefeated;
-
+    public int CurrentHealth { get; private set; }
+    public int MaxHealth => maxHealth;
+    public bool IsDefeated { get; private set; }
     public event Action BossDefeated;
 
     private void Awake()
     {
-        currentHealth = maxHealth;
+        CurrentHealth = maxHealth;
+        knight = GetComponent<BossAI>();
+        slime = GetComponent<GiantSlimeBossAI>();
     }
 
     public void TakeDamage(int damage)
     {
-        BossAI bossAI = GetComponent<BossAI>();
-
-        if (isDefeated || damage <= 0)
+        if (IsDefeated || damage <= 0)
+            return;
+        if (slime != null && !slime.CanTakeDamage)
+            return;
+        if (knight != null && knight.isActiveAndEnabled && knight.IsAttacking)
             return;
 
-        if (bossAI != null && bossAI.IsAttacking)
+        CurrentHealth = Mathf.Max(0, CurrentHealth - damage);
+        IsDefeated = CurrentHealth == 0;
+        if (slime != null)
+            slime.OnAcceptedHit(IsDefeated);
+
+        if (!IsDefeated)
             return;
 
-        currentHealth -= damage;
-        currentHealth = Mathf.Max(currentHealth, 0);
-
-        Debug.Log(
-            "Dev Þövalye hasar aldý! Kalan can: " +
-            currentHealth
-        );
-
-        if (currentHealth <= 0)
-        {
-            DefeatBoss();
-        }
+        if (slime != null)
+            StartCoroutine(FinishAfterHit());
+        else
+            BossDefeated?.Invoke();
     }
 
-
-    private void DefeatBoss()
+    private IEnumerator FinishAfterHit()
     {
-        if (isDefeated)
-            return;
-
-        isDefeated = true;
-
-        Debug.Log("Dev Þövalye yenildi!");
-
+        // Oyun durmadan Ã¶nce son Hit animasyonu tamamlansÄ±n.
+        yield return new WaitForSeconds(slime.HitDuration);
         BossDefeated?.Invoke();
     }
 }
