@@ -17,7 +17,7 @@ MonoBehaviour:
   unlockedByDefault: 1
   unlockCost: 0
   maxUpgradeLevel: 5
-  baseHealth: 5
+  baseHealth: 4
   baseMoveSpeed: 3
   characterSprite: {fileID: -7527145504033472756, guid: 82c6df258cd54714f9ce38c9b1f6454e, type: 3}
   gameplaySprite: {fileID: 659797372610145418, guid: fec9d78ebcc8423438215bedc1003350, type: 3}

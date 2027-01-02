@@ -1,73 +1,37 @@
-
 using UnityEngine;
 
 public class CoinMovement : MonoBehaviour
 {
-    [SerializeField] private float upwardSpeed = 3f;
-    [SerializeField] private float downwardSpeed = 5f;
     [SerializeField] private float groundY = -1.5f;
+    private Vector2 velocity;
+    private float floor;
+    private float left;
+    private float right;
+    private const float Gravity = 16f;
 
-    private float targetY;
-    private bool isMovingUp = true;
-
-    private void Start()
+    public void Launch(float horizontalSpeed, bool reward)
     {
-        // Coin'in baþlangýç yüksekliðini kaydet.
-        float startY = transform.position.y;
-
-        // Coin zeminin altýndaysa doðrudan zemin seviyesine taþý.
-        if (startY <= groundY)
-        {
-            transform.position = new Vector3(
-                transform.position.x,
-                groundY,
-                transform.position.z
-            );
-
-            isMovingUp = false;
-            return;
-        }
-
-        // Her Coin için 0.3 ile 0.5 arasýnda rastgele yükselme mesafesi belirle.
-        float randomUpwardDistance = Random.Range(0.1f, 0.3f);
-
-        // Coin'in ulaþacaðý yukarý yönlü hedef yüksekliði hesapla.
-        targetY = startY + randomUpwardDistance;
+        Camera cam = Camera.main;
+        float halfWidth = cam != null ? cam.orthographicSize * cam.aspect - 0.3f : 9f;
+        float center = cam != null ? cam.transform.position.x : 0f;
+        left = center - halfWidth;
+        right = center + halfWidth;
+        floor = groundY + GetComponent<SpriteRenderer>().bounds.extents.y;
+        velocity = new Vector2(horizontalSpeed, reward ? 0f : Random.Range(4f, 6f));
     }
 
     private void Update()
     {
-        if (isMovingUp)
+        float dt = Time.deltaTime;
+        Vector3 pos = transform.position;
+        pos.x = Mathf.Clamp(pos.x + velocity.x * dt, left, right);
+        pos.y += velocity.y * dt - Gravity * dt * dt * 0.5f;
+        velocity.y -= Gravity * dt;
+        if (pos.y <= floor && velocity.y <= 0f)
         {
-            // Coin'i belirlenen yukarý hedefe doðru hareket ettir.
-            transform.position = Vector3.MoveTowards(
-                transform.position,
-                new Vector3(
-                    transform.position.x,
-                    targetY,
-                    transform.position.z
-                ),
-                upwardSpeed * Time.deltaTime
-            );
-
-            // Yukarý hareket tamamlanýnca aþaðý düþüþü baþlat.
-            if (transform.position.y >= targetY)
-            {
-                isMovingUp = false;
-            }
+            pos.y = floor;
+            enabled = false;
         }
-        else
-        {
-            // Coin'i zemin seviyesine doðru indir.
-            transform.position = Vector3.MoveTowards(
-                transform.position,
-                new Vector3(
-                    transform.position.x,
-                    groundY,
-                    transform.position.z
-                ),
-                downwardSpeed * Time.deltaTime
-            );
-        }
+        transform.position = pos;
     }
 }

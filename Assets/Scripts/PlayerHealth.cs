@@ -1,10 +1,11 @@
 using UnityEngine;
-using TMPro;
+using UnityEngine.UI;
+using System.Collections.Generic;
 
 // Oyuncunun canýný ve hasar iþlemlerini yönetir.
 public class PlayerHealth : MonoBehaviour
 {
-    [SerializeField] private int maxHealth = 5;
+    [SerializeField] private int maxHealth = 4;
 
     private int currentHealth;
     private bool isDead;
@@ -18,7 +19,8 @@ public class PlayerHealth : MonoBehaviour
 
     private int remainingFlashes;
 
-    [SerializeField] private TMP_Text healthText;
+    [SerializeField] private RawImage firstHeart;
+    private readonly List<RawImage> hearts = new List<RawImage>();
 
     private void Awake()
     {
@@ -152,28 +154,31 @@ public class PlayerHealth : MonoBehaviour
         }
     }
 
-    // Can göstergesini ve rengini günceller.
     private void UpdateHealthUI()
     {
-        if (healthText == null)
-        {
+        if (firstHeart == null)
             return;
+
+        if (hearts.Count == 0)
+            hearts.Add(firstHeart);
+
+        int count = (maxHealth + 1) / 2;
+        while (hearts.Count < count)
+        {
+            RawImage heart = Instantiate(firstHeart, firstHeart.transform.parent);
+            float spacing = firstHeart.rectTransform.rect.width + 4f;
+            heart.rectTransform.anchoredPosition = firstHeart.rectTransform.anchoredPosition
+                + Vector2.right * (hearts.Count * spacing);
+            hearts.Add(heart);
         }
 
-        healthText.text =
-            "Can: " + currentHealth + " / " + maxHealth;
-
-        if (currentHealth > maxHealth / 2f)
+        // Heart.png: 5 kareden sadece 0, 2 ve 4 kullanýlýr.
+        const float frameWidth = 1f / 5f;
+        for (int i = 0; i < hearts.Count; i++)
         {
-            healthText.color = Color.green;
-        }
-        else if (currentHealth > 1)
-        {
-            healthText.color = Color.yellow;
-        }
-        else
-        {
-            healthText.color = Color.red;
+            hearts[i].gameObject.SetActive(i < count);
+            int points = Mathf.Clamp(currentHealth - 2 * i, 0, 2);
+            hearts[i].uvRect = new Rect(points * 2 * frameWidth, 0f, frameWidth, 1f);
         }
     }
 

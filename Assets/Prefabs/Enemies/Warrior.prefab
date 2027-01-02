@@ -223,7 +223,7 @@ MonoBehaviour:
   weaponVisual: {fileID: 5050764861338494809}
   enableWeaponAnimation: 1
   weaponAnimationFPS: 4
-  weaponAnimationAmplitude: 0.05
+  weaponAnimationAmplitude: 0.03
 --- !u!95 &6093090150531837443
 Animator:
   serializedVersion: 7

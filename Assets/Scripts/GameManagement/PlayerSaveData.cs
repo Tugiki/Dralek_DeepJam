@@ -18,6 +18,7 @@ public class PlayerSaveData
 
     // Ortak Augment yükseltme seviyesi.
     public int augmentLevel = 0;
+    public int comboLevel;
 
     // Karakterlerin ayrý yükseltme kayýtlarý.
     public List<CharacterSaveData> characters =

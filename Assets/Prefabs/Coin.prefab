@@ -84,7 +84,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -2413806693520163455, guid: a86470a33a6bf42c4b3595704624658b, type: 3}
+  m_Sprite: {fileID: -4976079567497121232, guid: d1ff62e0af5410943a36ddca1af2bec2, type: 3}
   m_Color: {r: 1, g: 0.6470588, b: 0, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -142,6 +142,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dc2791ed19b2ccb46bc9b3467a71c52f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CoinPickup
+  silver: {fileID: -4976079567497121232, guid: d1ff62e0af5410943a36ddca1af2bec2, type: 3}
+  gold: {fileID: -8171958947958391838, guid: 91cbf6a814f764b4a871d178edd4588e, type: 3}
+  spinningCoin:
+  - {fileID: 482499827933125320, guid: 4dd633e939391644e934d8fc6dfe8036, type: 3}
+  - {fileID: 4859845368681250194, guid: 4dd633e939391644e934d8fc6dfe8036, type: 3}
+  - {fileID: 352848558067733285, guid: 4dd633e939391644e934d8fc6dfe8036, type: 3}
+  - {fileID: 6131529901578416211, guid: 4dd633e939391644e934d8fc6dfe8036, type: 3}
+  silverCup: {fileID: -4443038900829814890, guid: 5791078dba498a140852e5336a210c29, type: 3}
+  goldCup: {fileID: -7912429993778033893, guid: d03ade2c66dc5f1409ffddd9f68464e6, type: 3}
+  littleChest: {fileID: 8011041516537640387, guid: b089e2fba0ff75e4594bd7f2884d6858, type: 3}
+  bigChest: {fileID: 8213334933265063372, guid: 566e5515af1e1d143a1e787e9cb5b516, type: 3}
 --- !u!114 &-1714555351066951369
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -154,7 +165,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8ad93e26d18d1684a8259e19c50de944, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CoinMovement
-  upwardDistance: 0.5
-  upwardSpeed: 3
-  downwardSpeed: 5
   groundY: -1.5

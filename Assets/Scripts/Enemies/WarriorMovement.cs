@@ -339,7 +339,7 @@ public class WarriorMovement : MonoBehaviour
                 weaponAnimationTime * fps
             ) % 2;
 
-            // Ýki kareli geri ve ileri animasyonu.
+            // Silah iki dikey konum arasýnda hareket eder.
             offset = frame == 0
                 ? -weaponAnimationAmplitude
                 : weaponAnimationAmplitude;
@@ -357,7 +357,7 @@ public class WarriorMovement : MonoBehaviour
         // Yalnýzca silah görselini hareket ettirir.
         weaponVisual.localPosition =
             weaponVisualStartPosition +
-            Vector3.right * offset;
+            Vector3.up * offset;
     }
 
     // Yeni bakýþ yönünü ve hareket pozunu kaydeder.

@@ -11,6 +11,7 @@ public class EnemyHealth : MonoBehaviour
 
     // Düþmanýn birden fazla kez ölmesini engeller.
     private bool isDead;
+    public bool IsDead => isDead;
 
     // Düþman öldüðünde ilgili sistemleri bilgilendirir.
     public static event Action OnEnemyKilled;
@@ -49,15 +50,13 @@ public class EnemyHealth : MonoBehaviour
             return;
 
         isDead = true;
+        if (ScoreManager.Instance != null)
+            ScoreManager.Instance.RegisterKill();
 
         // Düþmanýn bulunduðu konumda Coin oluþturur.
         if (coinPrefab != null)
         {
-            Instantiate(
-                coinPrefab,
-                transform.position,
-                Quaternion.identity
-            );
+            CoinPickup.Drop(coinPrefab, transform.position);
         }
         else
         {

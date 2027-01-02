@@ -62,7 +62,7 @@ public class AugmentEffects : MonoBehaviour
             return false;
         }
 
-        playerController.MultiplyMoveSpeed(3f);
+        playerController.MultiplyMoveSpeed(1.5f);
         playerHealth.MultiplyMaxHealth(0.5f);
 
         Debug.Log("Glass Runner etkisi uygulandý!");

@@ -14,5 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AugmentData
   augmentId: arrowBurst
   augmentName: ARROW BURST
-  description: Every 10 enemy kills, fire an arrow to each side of your character.
+  description: Every 10 enemy kills, fire an arrow to each side. Each arrow can kill up to 2 enemies.
   icon: {fileID: 0}

@@ -14,5 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AugmentData
   augmentId: glassRunner
   augmentName: GLASS RUNNER
-  description: Movement speed is tripled, but maximum health is halved.
+  description: Movement speed is multiplied by 1.5, but maximum health is halved.
   icon: {fileID: 0}

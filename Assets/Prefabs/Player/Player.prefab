@@ -100,8 +100,8 @@ MonoBehaviour:
   weaponVisual: {fileID: 5160277634564653477}
   visualOffset: {x: -0.308, y: -0.321}
   enableAnimation: 1
-  animationFPS: 8
-  animationAmplitude: 0.05
+  animationFPS: 4
+  animationAmplitude: 0.03
 --- !u!114 &816327239148616949
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -305,8 +305,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5a1a90646e40de74d9d7c3bfe0836721, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
-  maxHealth: 5
-  healthText: {fileID: 0}
+  maxHealth: 4
+  firstHeart: {fileID: 0}
 --- !u!95 &5098066169249546796
 Animator:
   serializedVersion: 7

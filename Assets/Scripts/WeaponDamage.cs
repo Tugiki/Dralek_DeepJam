@@ -16,6 +16,9 @@ public class WeaponDamage : MonoBehaviour
                 GameDataManager.Instance.SelectedWeaponData.damage
             );
         }
+
+        if (GameDataManager.Instance != null)
+            damage += GameDataManager.Instance.WeaponDamageBonus;
     }
 
     private void OnTriggerEnter2D(Collider2D other)

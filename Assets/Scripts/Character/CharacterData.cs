@@ -22,7 +22,7 @@ public class CharacterData : ScriptableObject
 
     [Header("Temel Özellikler")]
     [Min(1)]
-    public int baseHealth = 5;
+    public int baseHealth = 4;
 
     [Min(0.1f)]
     public float baseMoveSpeed = 3f;

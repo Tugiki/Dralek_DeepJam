@@ -93,6 +93,26 @@ public class WeaponFollow : MonoBehaviour
             originalScale.y,
             originalScale.z
         );
+
+        ApplyLengthBonus(GameDataManager.Instance.WeaponBonusPixels);
+    }
+
+    private void ApplyLengthBonus(int pixels)
+    {
+        if (pixels <= 0 || weaponVisual == null || weaponVisual.sprite == null ||
+            boxCollider == null || transform.localScale.x <= 0f)
+            return;
+
+        // Kabza sabit kalir. Uc ve hasar alani ayni miktarda uzar.
+        Sprite sprite = weaponVisual.sprite;
+        float extra = pixels / sprite.pixelsPerUnit;
+        float localExtra = extra / transform.localScale.x;
+        lengthDistanceOffset += extra * 0.5f;
+        boxCollider.size += Vector2.right * localExtra;
+
+        Vector3 scale = weaponVisual.transform.localScale;
+        scale.x += localExtra / sprite.bounds.size.x;
+        weaponVisual.transform.localScale = scale;
     }
 
     // Oyuncunun hareketinden sonra silahý günceller.
@@ -164,9 +184,8 @@ public class WeaponFollow : MonoBehaviour
         {
             weaponVisual.transform.localPosition =
                 new Vector3(
-                    (visualOffset.x + animationOffset)
-                    * direction,
-                    visualOffset.y,
+                    visualOffset.x * direction,
+                    visualOffset.y + animationOffset,
                     0f
                 );
 
@@ -183,23 +202,13 @@ public class WeaponFollow : MonoBehaviour
         }
     }
 
-    // Geri, merkez, ileri, merkez sýrasýyla hareket eder.
+    // Silah iki dikey konum arasýnda hareket eder.
     private float GetAnimationOffset()
     {
         int frame = Mathf.FloorToInt(
             animationTime * Mathf.Max(1, animationFPS)
-        ) % 4;
+        ) % 2;
 
-        switch (frame)
-        {
-            case 0:
-                return -animationAmplitude;
-
-            case 2:
-                return animationAmplitude;
-
-            default:
-                return 0f;
-        }
+        return frame == 0 ? -animationAmplitude : animationAmplitude;
     }
 }

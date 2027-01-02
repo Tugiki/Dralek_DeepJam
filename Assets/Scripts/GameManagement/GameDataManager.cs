@@ -8,7 +8,12 @@ public class GameDataManager : MonoBehaviour
     public PlayerSaveData SaveData { get; private set; }
 
     // Seçili karakterin oyun baþlangýcýndaki özellikleri.
-    public int CharacterHealth { get; private set; } = 5;
+    public int CharacterHealth { get; private set; } = 4;
+    public int MaxCombo => ComboLimit(SaveData?.comboLevel ?? 0);
+    public static int ComboLimit(int level) => level >= 5 ? int.MaxValue : 100 * (1 + Mathf.Max(0, level));
+
+    public int WeaponDamageBonus { get; private set; }
+    public int WeaponBonusPixels { get; private set; }
     public float CharacterMoveSpeed { get; private set; } = 5f;
 
     // Seçili karakterin sahneler arasýnda taþýnan verisi.
@@ -44,10 +49,12 @@ public class GameDataManager : MonoBehaviour
     }
 
     // Karakterin hesaplanmýþ özelliklerini bellekte tutar.
-    public void SetCharacterStats(int health, float moveSpeed)
+    public void SetCharacterStats(int health, float moveSpeed, int weaponBonusPixels = 0, int weaponDamageBonus = 0)
     {
         CharacterHealth = health;
         CharacterMoveSpeed = moveSpeed;
+        WeaponDamageBonus = Mathf.Max(0, weaponDamageBonus);
+        WeaponBonusPixels = Mathf.Max(0, weaponBonusPixels);
     }
 
     // Seçili karakterin verisini bellekte tutar.

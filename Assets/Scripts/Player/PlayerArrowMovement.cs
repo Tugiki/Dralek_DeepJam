@@ -12,6 +12,7 @@ public class PlayerArrowMovement : MonoBehaviour
     private Rigidbody2D rb;
     private SpriteRenderer spriteRenderer;
     private float direction = 1f;
+    private int kills;
 
     // Daha önce iþlenen oyun nesnelerini saklar.
     private readonly HashSet<Component> processedTargets =
@@ -62,14 +63,19 @@ public class PlayerArrowMovement : MonoBehaviour
             GameOverManager.Instance.IsGameOver)
             return;
 
+        if (kills >= 2)
+            return;
+
         EnemyHealth enemy =
             other.GetComponentInParent<EnemyHealth>();
 
         if (enemy != null)
         {
-            if (processedTargets.Add(enemy))
+            if (!enemy.IsDead && processedTargets.Add(enemy))
             {
                 enemy.TakeDamage(1);
+                if (enemy.IsDead && ++kills >= 2)
+                    Destroy(gameObject);
             }
 
             return;

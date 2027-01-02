@@ -8,7 +8,12 @@ public class UpgradeManager : MonoBehaviour
     [SerializeField] private UpgradeData[] upgrades;
 
 
+    private static readonly int[] ComboCosts = { 200, 500, 800, 1500, 2500 };
+
     public UpgradeData[] Upgrades => upgrades;
+
+    public static int MaxLevel(CharacterData character, string upgradeId) =>
+        (upgradeId == "weapon" || upgradeId == "damage" || upgradeId == "combo") ? 5 : character.maxUpgradeLevel;
 
     // Kimliðine göre yükseltme tanýmýný bulur.
     private UpgradeData GetUpgradeData(string upgradeId)
@@ -92,6 +97,9 @@ public class UpgradeManager : MonoBehaviour
     // Yükseltmenin mevcut seviyesini döndürür.
     public int GetUpgradeLevel(string characterId, string upgradeId)
     {
+        if (upgradeId == "combo")
+            return Mathf.Clamp(GameDataManager.Instance?.SaveData?.comboLevel ?? 0, 0, ComboCosts.Length);
+
         CharacterSaveData characterData =
             GetCharacterSaveData(characterId);
 
@@ -120,6 +128,12 @@ public class UpgradeManager : MonoBehaviour
     // Bir sonraki yükseltmenin maliyetini hesaplar.
     public int GetUpgradeCost(string characterId, string upgradeId)
     {
+        if (upgradeId == "combo")
+        {
+            int index = GetUpgradeLevel(characterId, upgradeId);
+            return index < ComboCosts.Length ? ComboCosts[index] : -1;
+        }
+
         UpgradeData upgrade = GetUpgradeData(upgradeId);
 
         if (upgrade == null ||
@@ -142,6 +156,9 @@ public class UpgradeManager : MonoBehaviour
     // Karakterin yükseltme yapmaya uygun olup olmadýðýný kontrol eder.
     public bool CanUpgrade(string characterId, string upgradeId)
     {
+        if (upgradeId == "combo")
+            return GetUpgradeCost(characterId, upgradeId) > 0;
+
         if (string.IsNullOrWhiteSpace(characterId) ||
             GetUpgradeData(upgradeId) == null)
         {
@@ -168,7 +185,7 @@ public class UpgradeManager : MonoBehaviour
 
         // Maksimum yükseltme seviyesini kontrol eder.
         return GetUpgradeLevel(characterId, upgradeId) <
-               character.maxUpgradeLevel;
+               MaxLevel(character, upgradeId);
     }
 
     // Oyuncunun yükseltme için yeterli Coin'i olup olmadýðýný kontrol eder.
@@ -196,6 +213,21 @@ public class UpgradeManager : MonoBehaviour
                 "Yükseltme yapýlamadý: Koþullar uygun deðil!"
             );
 
+            return false;
+        }
+
+        if (upgradeId == "combo")
+        {
+            PlayerSaveData data = GameDataManager.Instance.SaveData;
+            int price = GetUpgradeCost(characterId, upgradeId);
+            int previous = data.comboLevel;
+            data.coins -= price;
+            data.comboLevel = GetUpgradeLevel(characterId, upgradeId) + 1;
+            if (GameDataManager.Instance.SaveGame())
+                return true;
+
+            data.coins += price;
+            data.comboLevel = previous;
             return false;
         }
 
